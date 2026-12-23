@@ -1,0 +1,24 @@
+databases:
+  - name: howdage-db
+    plan: free
+    region: frankfurt
+    databaseName: howdage
+    user: howdage
+services:
+  - type: web
+    name: howdage-hfms
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        fromDatabase:
+          name: howdage-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
