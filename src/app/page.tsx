@@ -53,18 +53,18 @@ export default async function Home() {
   const money = (value: unknown) => value == null ? "—" : `SAR ${Number(value).toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <div className="appShell">
     <aside className="sidebar">
-      <Link className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link>
+      <Link target="_blank" rel="noopener noreferrer" className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link>
       <div className="sideDivider" />
-      {navGroups.map(group => <div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item => <Link key={item.label} href={item.href} className={item.active ? "navItem active" : "navItem"}><span className="navIcon">{item.icon}</span>{item.label}</Link>)}</div>)}
+      {navGroups.map(group => <div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item => <Link target="_blank" rel="noopener noreferrer" key={item.label} href={item.href} className={item.active ? "navItem active" : "navItem"}><span className="navIcon">{item.icon}</span>{item.label}</Link>)}</div>)}
       <div className="sideBottom"><div className="userAvatar">{session.email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{session.email}</b><small>{session.role.replace("_", " ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out" title="Sign out">↪</button></form></div>
     </aside>
     <main className="mainArea">
       <header className="topbar"><div><span className="crumb">Workspace</span><span className="crumbSep">/</span><b>Dashboard</b></div><div className="topRight"><span className="liveDot"/> Live fleet <span className="topDivider"/> <DashboardAutoRefresh /> <span className="topDivider"/> <span className="dateLabel">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date())}</span></div></header>
       <div className="dashboardContent">
-        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><Link href="/bookings" className="primaryBtn">＋ New booking</Link></div>
+        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><Link target="_blank" rel="noopener noreferrer" href="/bookings#new-booking" className="primaryBtn">＋ New booking</Link></div>
         <section className="statGrid">{cards.map(card => <article className="statCard" key={card.label}><div className="statTop"><span>{card.label}</span><span className="statIcon">{card.icon}</span></div><strong>{card.value}</strong><small>{card.hint}</small></article>)}</section>
         <section className="panel recentPanel fleetLivePanel">
-          <div className="panelHead"><div><h2>Live vehicle status</h2><p>Operational status from current and upcoming bookings</p></div><Link href="/vehicles" className="textLink">Manage fleet →</Link></div>
+          <div className="panelHead"><div><h2>Live vehicle status</h2><p>Operational status from current and upcoming bookings</p></div><Link target="_blank" rel="noopener noreferrer" href="/vehicles" className="textLink">Manage fleet →</Link></div>
           <div className="fleetStatusStrip">
             <span><i className="stateDot availableDot" /> Available <b>{fleetCounts.available}</b></span>
             <span><i className="stateDot tripDot" /> On trip <b>{fleetCounts.onTrip}</b></span>
@@ -80,12 +80,12 @@ export default async function Home() {
               <td>{v.booking?.driver?.name || "Not assigned"}</td>
               <td>{v.booking ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(v.booking.pickupAt) : "—"}</td>
             </tr>)}
-          </tbody></table></div> : <div className="emptyState"><b>No vehicles registered</b><p>Register vehicles to see their live operational status here.</p><Link href="/vehicles" className="textLink">Add a vehicle →</Link></div>}
+          </tbody></table></div> : <div className="emptyState"><b>No vehicles registered</b><p>Register vehicles to see their live operational status here.</p><Link target="_blank" rel="noopener noreferrer" href="/vehicles" className="textLink">Add a vehicle →</Link></div>}
           <div className="snapshotNote">Status is calculated from booking and dispatch records. This is not GPS location tracking; GPS integration can be added separately.</div>
         </section>
         <section className="lowerGrid">
-          <article className="panel recentPanel"><div className="panelHead"><div><h2>Recent bookings</h2><p>Latest activity across your operations</p></div><Link href="/bookings" className="textLink">View all →</Link></div>
-            {recent.length ? <div className="tableWrap"><table><thead><tr><th>REFERENCE</th><th>CUSTOMER</th><th>ROUTE</th><th>PICKUP</th><th>STATUS</th></tr></thead><tbody>{recent.map(b => <tr key={b.id}><td className="refCell">{b.reference}</td><td>{b.customer.name}</td><td>{b.origin} → {b.destination}</td><td>{new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(b.pickupAt)}</td><td><span className={`statusPill ${b.status.toLowerCase()}`}>{b.status}</span></td></tr>)}</tbody></table></div> : <div className="emptyState"><span className="emptyIcon">▤</span><b>No bookings yet</b><p>Create your first booking to start tracking trips and dispatch activity.</p><Link href="/bookings" className="textLink">Create a booking →</Link></div>}
+          <article className="panel recentPanel"><div className="panelHead"><div><h2>Recent bookings</h2><p>Latest activity across your operations</p></div><Link target="_blank" rel="noopener noreferrer" href="/bookings" className="textLink">View all →</Link></div>
+            {recent.length ? <div className="tableWrap"><table><thead><tr><th>REFERENCE</th><th>CUSTOMER</th><th>ROUTE</th><th>PICKUP</th><th>STATUS</th></tr></thead><tbody>{recent.map(b => <tr key={b.id}><td className="refCell">{b.reference}</td><td>{b.customer.name}</td><td>{b.origin} → {b.destination}</td><td>{new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(b.pickupAt)}</td><td><span className={`statusPill ${b.status.toLowerCase()}`}>{b.status}</span></td></tr>)}</tbody></table></div> : <div className="emptyState"><span className="emptyIcon">▤</span><b>No bookings yet</b><p>Create your first booking to start tracking trips and dispatch activity.</p><Link target="_blank" rel="noopener noreferrer" href="/bookings" className="textLink">Create a booking →</Link></div>}
           </article>
           <article className="panel snapshotPanel"><div className="panelHead"><div><h2>Operations snapshot</h2><p>Upcoming activity</p></div></div><div className="snapshotMetric"><span className="snapshotIcon blue">◷</span><div><b>{upcoming}</b><small>Upcoming confirmed trips</small></div></div><div className="snapshotMetric"><span className="snapshotIcon green">▣</span><div><b>{vehicles}</b><small>Total vehicles registered</small></div></div><div className="snapshotMetric"><span className="snapshotIcon amber">♧</span><div><b>{drivers}</b><small>Active drivers</small></div></div><div className="snapshotNote">Figures update automatically from your Howdage database.</div></article>
         </section>
