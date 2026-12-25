@@ -11,7 +11,8 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
   const [success, setSuccess] = useState("");
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const payload = Object.fromEntries(form.entries());
     payload.pickupAt = new Date(String(payload.pickupAt)).toISOString();
     if (payload.returnAt) payload.returnAt = new Date(String(payload.returnAt)).toISOString();
@@ -20,7 +21,7 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Booking could not be saved.");
       setSuccess(`Booking ${result.booking.reference} created successfully.`);
-      (event.currentTarget as HTMLFormElement).reset();
+      formElement.reset();
       router.refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Booking could not be saved."); }
     finally { setBusy(false); }
