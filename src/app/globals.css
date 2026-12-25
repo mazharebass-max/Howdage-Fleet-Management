@@ -7,3 +7,77 @@
 
 /* Live fleet dashboard */
 .fleetLivePanel{margin:0 0 18px}.fleetStatusStrip{display:flex;flex-wrap:wrap;gap:12px 24px;padding:12px 14px;margin:0 0 12px;background:#f7f9fb;border:1px solid #edf1f5;border-radius:8px}.fleetStatusStrip>span{display:flex;align-items:center;gap:7px;font-size:10px;color:#68798a}.fleetStatusStrip b{color:#253d52;font-size:12px}.stateDot{width:7px;height:7px;border-radius:50%;display:inline-block}.availableDot{background:#36a36d}.tripDot{background:#3d82b9}.reservedDot{background:#d69a32}.attentionDot{background:#d65b50}.fleetSub{display:block;font-size:9px;color:#91a0ad;margin-top:4px}.statusPill.draft{background:#fff5e5;color:#986a1c}.refreshLabel{font-size:10px;color:#8292a1;white-space:nowrap}@media(max-width:680px){.fleetStatusStrip{gap:10px 14px}.refreshLabel{display:none}}
+
+
+/* Howdage visual refinement — restrained, purpose-built operations software */
+:root{color-scheme:light}
+body{background:#f3f4f2;color:#202b33;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.appShell{background:#f3f4f2;color:#202b33}
+.sidebar{background:#172b35;width:248px;padding:26px 16px 18px}
+.brandLink{padding:3px 9px 23px}
+.brandMark{width:36px;height:36px;border-radius:8px;background:#dce8e3;color:#1c5147;font-size:18px}
+.brandLink b{font-size:20px;letter-spacing:-.45px}
+.brandLink small{letter-spacing:1.25px;font-size:9px}
+.sideDivider{background:#30434b;margin-bottom:22px}
+.navGroup{margin-bottom:24px}
+.navTitle{color:#91a3a6;font-size:9px;letter-spacing:1.25px}
+.navItem{height:40px;border-radius:6px;color:#d0d9d8;font-size:12px;transition:background .15s ease,color .15s ease}
+.navItem:hover{background:#263e45;color:#fff}
+.navItem.active{background:#2b454b;box-shadow:inset 3px 0 #8eb5a5;color:#fff}
+.sideBottom{border-color:#30434b}
+.userAvatar{border-radius:7px;background:#dce8e3;color:#245447}
+.mainArea{background:#f3f4f2}
+.topbar{height:62px;background:#fff;border-bottom:1px solid #e3e7e4;padding:0 36px;color:#33434a}
+.crumb{color:#87928f}
+.topRight{color:#64736f}
+.liveDot{background:#378568;box-shadow:0 0 0 3px #e8f1ec}
+.dashboardContent{padding:32px 36px;max-width:1500px}
+.welcomeRow{margin-bottom:24px}
+.eyebrow{color:#537d70;letter-spacing:1.25px;font-size:9px}
+.welcomeRow h1{font-size:26px;letter-spacing:-.8px;font-weight:650;color:#202e33;margin:7px 0 6px}
+.welcomeRow p,.panelHead p{color:#7a8985;font-size:12px}
+.primaryBtn{background:#245c50;border-radius:5px;padding:11px 15px;font-size:11px;transition:background .15s ease}
+.primaryBtn:hover{background:#19483e}
+.statGrid{gap:13px;margin-bottom:17px}
+.statCard,.panel{border:1px solid #e2e7e3;border-radius:7px;box-shadow:0 1px 2px rgba(25,45,39,.025)}
+.statCard{padding:17px 18px;background:#fff}
+.statTop{color:#667670;font-size:11px}
+.statIcon{border-radius:6px;background:#eef3ef;color:#477566}
+.statCard strong{font-size:27px;font-weight:650;letter-spacing:-.7px;color:#243630;margin:10px 0 3px}
+.statCard small{color:#87938e}
+.panel{padding:19px;background:#fff}
+.panelHead{margin-bottom:15px}
+.panelHead h2{font-size:13px;font-weight:650;letter-spacing:-.1px;color:#2b3b37}
+.tableWrap{border-top:1px solid #edf0ed}
+th{color:#82908a;font-size:9px;letter-spacing:.65px;padding:12px 10px}
+td{color:#586861;font-size:11px;padding:13px 10px;border-bottom:1px solid #f0f2ef}
+tbody tr:hover{background:#fafbf9}
+.refCell{color:#315c50}
+.statusPill{border-radius:4px;font-size:9px;letter-spacing:.15px;padding:5px 7px}
+.statusPill.confirmed{background:#edf4ef;color:#39735b}
+.statusPill.dispatched{background:#f7f1e5;color:#94702d}
+.statusPill.completed{background:#eaf3ec;color:#39734e}
+.statusPill.cancelled{background:#f7edeb;color:#a65a4e}
+.emptyIcon{border-radius:8px;background:#f0f3f0;color:#668078}
+.snapshotIcon{border-radius:7px}
+.snapshotIcon.blue{background:#edf2f3;color:#56747b}
+.snapshotIcon.green{background:#edf4ee;color:#4e8065}
+.snapshotIcon.amber{background:#f5f1e8;color:#9a7c45}
+.snapshotMetric{border-color:#edf0ed}
+.snapshotMetric b{font-size:17px;color:#2b3c36}
+.snapshotNote,.footerNote{color:#89958f}
+.footerNote{letter-spacing:.9px}
+.bookingStats{gap:12px}
+.bookingStats>div{border:1px solid #e2e7e3;border-radius:7px;padding:14px 17px}
+.bookingStats small{color:#7e8b85}
+.bookingStats b{font-size:23px;color:#293b35;font-weight:650}
+.newBookingPanel{scroll-margin-top:20px}
+.formSectionTitle{color:#36584d}
+.field{color:#596c63}
+.field input,.field select,.field textarea{border-color:#dce3de;border-radius:5px;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#6b9b87;box-shadow:0 0 0 3px rgba(74,128,103,.09)}
+.formActions button{background:#245c50;border-radius:5px}
+.formActions button:hover{background:#19483e}
+.fleetStatusStrip{background:#f8faf8;border-color:#e9eeea;border-radius:6px}
+.fleetStatusStrip b{color:#31463d}
+@media(max-width:680px){.sidebar{width:68px}.topbar{padding:0 15px}.dashboardContent{padding:23px 15px}.welcomeRow h1{font-size:23px}}
