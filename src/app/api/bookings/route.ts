@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest) {
     const end = returnAt || new Date(pickupAt.getTime() + 60 * 60 * 1000);
     const overlap = { lt: end };
     const startsBeforeEnd = { gt: pickupAt };
-    const conflictWhere = { status: { in: ["CONFIRMED", "DISPATCHED"] }, pickupAt: overlap, OR: [{ returnAt: startsBeforeEnd }, { returnAt: null }] };
+    const conflictWhere: Prisma.BookingWhereInput = { status: { in: ["CONFIRMED", "DISPATCHED"] }, pickupAt: overlap, OR: [{ returnAt: startsBeforeEnd }, { returnAt: null }] };
     if (data.vehicleId) {
       const conflict = await prisma.booking.findFirst({ where: { ...conflictWhere, vehicleId: data.vehicleId } });
       if (conflict) return NextResponse.json({ error: "The selected vehicle already has a booking during this period." }, { status: 409 });
