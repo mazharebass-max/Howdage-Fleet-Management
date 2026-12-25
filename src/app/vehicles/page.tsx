@@ -19,14 +19,14 @@ export default async function VehiclesPage() {
 
   return <div className="appShell">
     <aside className="sidebar">
-      <Link className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link>
+      <Link target="_blank" rel="noopener noreferrer" className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link>
       <div className="sideDivider" />
-      <div className="navGroup"><div className="navTitle">WORKSPACE</div><Link className="navItem" href="/">▦　Dashboard</Link><Link className="navItem" href="/bookings">▤　Bookings</Link><Link className="navItem" href="/dispatch">⇄　Dispatch</Link></div>
-      <div className="navGroup"><div className="navTitle">MASTER DATA</div><Link className="navItem" href="/customers">♙　Customers</Link><Link className="navItem active" href="/vehicles">▣　Vehicles</Link><Link className="navItem" href="/drivers">♧　Drivers</Link></div>
+      <div className="navGroup"><div className="navTitle">WORKSPACE</div><Link target="_blank" rel="noopener noreferrer" className="navItem" href="/">▦　Dashboard</Link><Link target="_blank" rel="noopener noreferrer" className="navItem" href="/bookings">▤　Bookings</Link><Link target="_blank" rel="noopener noreferrer" className="navItem" href="/dispatch">⇄　Dispatch</Link></div>
+      <div className="navGroup"><div className="navTitle">MASTER DATA</div><Link target="_blank" rel="noopener noreferrer" className="navItem" href="/customers">♙　Customers</Link><Link target="_blank" rel="noopener noreferrer" className="navItem active" href="/vehicles">▣　Vehicles</Link><Link target="_blank" rel="noopener noreferrer" className="navItem" href="/drivers">♧　Drivers</Link></div>
       <div className="sideBottom"><div className="userAvatar">{session.email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{session.email}</b><small>{session.role.replace("_"," ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out">↪</button></form></div>
     </aside>
     <main className="mainArea">
-      <header className="topbar"><div><Link href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Vehicles</b></div><div className="topRight"><span className="liveDot" /> System online</div></header>
+      <header className="topbar"><div><Link target="_blank" rel="noopener noreferrer" href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Vehicles</b></div><div className="topRight"><span className="liveDot" /> System online</div></header>
       <div className="dashboardContent">
         <div className="welcomeRow"><div><div className="eyebrow">MASTER DATA</div><h1>Vehicles</h1><p>Register and maintain vehicles available for transport bookings.</p></div><a href="#add-vehicle" className="primaryBtn">＋ Add vehicle</a></div>
         <section className="bookingStats"><div><small>Total vehicles</small><b>{vehicles.length}</b></div><div><small>Active vehicles</small><b>{active}</b></div><div><small>Inactive vehicles</small><b>{inactive}</b></div><div><small>Bookings linked</small><b>{linkedBookings}</b></div></section>
