@@ -1,0 +1,71 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+const schema = z.object({
+  customerId: z.string().min(1),
+  origin: z.string().trim().min(2).max(160),
+  destination: z.string().trim().min(2).max(160),
+  pickupAt: z.string().datetime(),
+  returnAt: z.string().datetime().optional().or(z.literal("")),
+  passengers: z.coerce.number().int().min(1).max(200),
+  vehicleId: z.string().optional().or(z.literal("")),
+  driverId: z.string().optional().or(z.literal("")),
+  revenue: z.string().optional().or(z.literal("")),
+  estimatedCost: z.string().optional().or(z.literal("")),
+  notes: z.string().max(2000).optional(),
+  status: z.enum(["DRAFT", "CONFIRMED"]).default("DRAFT")
+});
+
+export async function POST(request: NextRequest) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  try {
+    const parsed = schema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: "Please complete the required booking details correctly." }, { status: 400 });
+    const data = parsed.data;
+    const pickupAt = new Date(data.pickupAt);
+    const returnAt = data.returnAt ? new Date(data.returnAt) : null;
+    if (returnAt && returnAt <= pickupAt) return NextResponse.json({ error: "Return time must be after pickup time." }, { status: 400 });
+    const customer = await prisma.customer.findFirst({ where: { id: data.customerId, active: true } });
+    if (!customer) return NextResponse.json({ error: "Select an active customer." }, { status: 400 });
+    if (data.vehicleId) {
+      const vehicle = await prisma.vehicle.findFirst({ where: { id: data.vehicleId, active: true } });
+      if (!vehicle) return NextResponse.json({ error: "The selected vehicle is not active." }, { status: 400 });
+      if (data.passengers > vehicle.capacity) return NextResponse.json({ error: `Passenger count exceeds vehicle capacity (${vehicle.capacity}).` }, { status: 400 });
+    }
+    if (data.driverId) {
+      const driver = await prisma.driver.findFirst({ where: { id: data.driverId, active: true } });
+      if (!driver) return NextResponse.json({ error: "The selected driver is not active." }, { status: 400 });
+    }
+    const end = returnAt || new Date(pickupAt.getTime() + 60 * 60 * 1000);
+    const overlap = { lt: end };
+    const startsBeforeEnd = { gt: pickupAt };
+    const conflictWhere = { status: { in: ["CONFIRMED", "DISPATCHED"] as const }, pickupAt: overlap, OR: [{ returnAt: startsBeforeEnd }, { returnAt: null }] };
+    if (data.vehicleId) {
+      const conflict = await prisma.booking.findFirst({ where: { ...conflictWhere, vehicleId: data.vehicleId } });
+      if (conflict) return NextResponse.json({ error: "The selected vehicle already has a booking during this period." }, { status: 409 });
+    }
+    if (data.driverId) {
+      const conflict = await prisma.booking.findFirst({ where: { ...conflictWhere, driverId: data.driverId } });
+      if (conflict) return NextResponse.json({ error: "The selected driver already has a booking during this period." }, { status: 409 });
+    }
+    const datePart = new Date().toISOString().slice(0,10).replaceAll("-","");
+    const reference = `HDG-${datePart}-${crypto.randomUUID().slice(0,6).toUpperCase()}`;
+    const booking = await prisma.$transaction(async tx => {
+      const created = await tx.booking.create({ data: {
+        reference, customerId: data.customerId, origin: data.origin, destination: data.destination,
+        pickupAt, returnAt, passengers: data.passengers, vehicleId: data.vehicleId || null,
+        driverId: data.driverId || null, revenue: data.revenue ? data.revenue : null,
+        estimatedCost: data.estimatedCost ? data.estimatedCost : null, notes: data.notes || null, status: data.status
+      }, include: { customer: true, vehicle: true, driver: true } });
+      await tx.auditLog.create({ data: { userId: session.id, action: "CREATE", entity: "Booking", entityId: created.id, details: { reference: created.reference, status: created.status } } });
+      return created;
+    });
+    return NextResponse.json({ ok: true, booking: { id: booking.id, reference: booking.reference } }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Unable to save the booking. Please try again." }, { status: 500 });
+  }
+}
