@@ -171,21 +171,21 @@ function LedgerReport({rows,customerNames}:{rows:LedgerRow[];customerNames:strin
  const accounts=[...new Map(rows.map(r=>[r.accountId,{id:r.accountId,code:r.accountCode,name:r.accountName,type:r.accountType}])).values()].sort((a,b)=>a.code.localeCompare(b.code));
  const vendors=[...new Set(rows.map(r=>{const m=r.description.match(/^Payment to (.+?) — /);return m?.[1]||"";}).filter(Boolean))].sort();
  const selectedAccount=accounts.find(a=>a.id===accountId);
- const scoped=rows.filter(r=>{
-  if(from&&r.date.slice(0,10)<from)return false;if(to&&r.date.slice(0,10)>to)return false;
-  if(kind==="ACCOUNT")return (accountId==="ALL"||r.accountId===accountId);
-  if(kind==="CUSTOMER")return r.accountCode==="1100"&&customerNames.some(n=>n.toLowerCase()===party.toLowerCase()&&r.description.toLowerCase().includes(n.toLowerCase()));
-  return r.description.startsWith("Payment to "+party+" — ")&&r.accountCode!=="1000"&&r.accountCode!=="1010";
+ const matches=rows.filter(r=>{
+  if(kind==="ACCOUNT")return accountId==="ALL"||r.accountId===accountId;
+  if(kind==="CUSTOMER")return r.accountCode==="1100"&&party!=="ALL"&&r.description.toLowerCase().includes(party.toLowerCase());
+  return party!=="ALL"&&r.description.startsWith("Payment to "+party+" — ")&&r.accountCode!=="1000"&&r.accountCode!=="1010";
  });
- const openingRows=rows.filter(r=>scoped.some(s=>s.id===r.id)===false&&false);
- let running=0;
+ const opening=matches.filter(r=>from&&r.date.slice(0,10)<from).reduce((s,r)=>s+r.debit-r.credit,0);
+ const scoped=matches.filter(r=>(!from||r.date.slice(0,10)>=from)&&(!to||r.date.slice(0,10)<=to));
+ let running=opening;
  const data=scoped.map(r=>{running+=r.debit-r.credit;return {...r,balance:running};});
  const debit=data.reduce((s,r)=>s+r.debit,0),credit=data.reduce((s,r)=>s+r.credit,0);
- const accountOptions=kind==="ACCOUNT"?accounts.filter(a=>a.type==="EXPENSE"||accountId!=="ALL"):accounts;
+ const accountOptions=accounts;
  const title=kind==="ACCOUNT"?(selectedAccount?selectedAccount.code+" · "+selectedAccount.name:"All account transactions"):kind==="CUSTOMER"?"Customer statement · "+party:"Vendor payment statement · "+party;
  const exportCsv=()=>{const header=["Date","Voucher","Account Code","Account","Description","Debit","Credit","Running Balance"];const body=data.map(r=>[dateText(r.date),r.reference,r.accountCode,r.accountName,r.lineDescription||r.description,r.debit.toFixed(2),r.credit.toFixed(2),r.balance.toFixed(2)]);const csv=[header,...body].map(row=>row.map(csvCell).join(",")).join("\\r\\n");const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="howdage-ledger-statement.csv";a.click();URL.revokeObjectURL(url);};
  return <section className="reportCard reportTableCard">
-  <div className="reportCardHead"><div><h3>General ledger & party statements</h3><p>Posted journal transactions only · opening balance starts at zero for the selected period unless earlier transactions are included.</p></div><button onClick={exportCsv}>↓ Export statement</button></div>
+  <div className="reportCardHead"><div><h3>General ledger & party statements</h3><p>Posted journal transactions only · opening balance is calculated from earlier posted entries.</p></div><button onClick={exportCsv}>↓ Export statement</button></div>
   <div className="reportFilterBar">
    <label>Statement type<select value={kind} onChange={e=>{setKind(e.target.value as typeof kind);setParty("ALL");setAccountId("ALL");}}><option value="ACCOUNT">Account ledger</option><option value="CUSTOMER">Customer statement</option><option value="VENDOR">Vendor payments</option></select></label>
    {kind==="ACCOUNT"&&<label>Ledger account<select value={accountId} onChange={e=>setAccountId(e.target.value)}><option value="ALL">All accounts</option>{accountOptions.map(a=><option key={a.id} value={a.id}>{a.code} · {a.name} ({a.type})</option>)}</select></label>}
@@ -194,9 +194,9 @@ function LedgerReport({rows,customerNames}:{rows:LedgerRow[];customerNames:strin
    <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
    <button className="reportReset" onClick={()=>{setFrom("");setTo("");setAccountId("ALL");setParty("ALL");}}>Reset</button>
   </div>
-  <div className="reportKpis"><article><div><small>Debit total</small><strong>{fmt(debit)}</strong></div></article><article><div><small>Credit total</small><strong>{fmt(credit)}</strong></div></article><article><div><small>Net movement</small><strong>{fmt(debit-credit)}</strong></div></article><article><div><small>Transactions</small><strong>{data.length}</strong></div></article></div>
+  <div className="reportKpis"><article><div><small>Debit total</small><strong>{fmt(debit)}</strong></div></article><article><div><small>Credit total</small><strong>{fmt(credit)}</strong></div></article><article><div><small>Opening balance</small><strong>{fmt(opening)}</strong></div></article><article><div><small>Transactions</small><strong>{data.length}</strong></div></article></div>
   <div className="reportViewHead"><div><h3>{title}</h3><p>{kind==="VENDOR"?"Payment vouchers only. Supplier bills and vendor opening balances are not yet recorded in this ERP.":kind==="CUSTOMER"?"Accounts receivable movements matched by customer name in posted journal descriptions.":"Account-level debit and credit movements from posted journals."}</p></div></div>
-  <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>DATE</th><th>VOUCHER</th><th>ACCOUNT</th><th>DESCRIPTION</th><th>DEBIT</th><th>CREDIT</th><th>RUNNING BALANCE</th></tr></thead><tbody>{data.map(r=><tr key={r.id}><td>{dateText(r.date)}</td><td><b className="reportRef">{r.reference}</b></td><td>{r.accountCode} · {r.accountName}</td><td>{r.lineDescription||r.description}</td><td>{r.debit?fmt(r.debit):"—"}</td><td>{r.credit?fmt(r.credit):"—"}</td><td>{fmt(r.balance)}</td></tr>)}</tbody><tfoot><tr><th colSpan={4}>TOTAL MOVEMENT</th><th>{fmt(debit)}</th><th>{fmt(credit)}</th><th>{fmt(debit-credit)}</th></tr></tfoot></table>{!data.length&&<div className="reportEmpty">{kind==="CUSTOMER"&&party==="ALL"?"Select a customer to generate the statement.":kind==="VENDOR"&&party==="ALL"?"Select a vendor/payee to generate the payment statement.":"No posted ledger transactions match these filters."}</div>}</div>
+  <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>DATE</th><th>VOUCHER</th><th>ACCOUNT</th><th>DESCRIPTION</th><th>DEBIT</th><th>CREDIT</th><th>RUNNING BALANCE</th></tr></thead><tbody>{data.map(r=><tr key={r.id}><td>{dateText(r.date)}</td><td><b className="reportRef">{r.reference}</b></td><td>{r.accountCode} · {r.accountName}</td><td>{r.lineDescription||r.description}</td><td>{r.debit?fmt(r.debit):"—"}</td><td>{r.credit?fmt(r.credit):"—"}</td><td>{fmt(r.balance)}</td></tr>)}</tbody><tfoot><tr><th colSpan={4}>TOTAL MOVEMENT</th><th>{fmt(debit)}</th><th>{fmt(credit)}</th><th>{fmt(running)}</th></tr></tfoot></table>{!data.length&&<div className="reportEmpty">{kind==="CUSTOMER"&&party==="ALL"?"Select a customer to generate the statement.":kind==="VENDOR"&&party==="ALL"?"Select a vendor/payee to generate the payment statement.":"No posted ledger transactions match these filters."}</div>}</div>
  </section>;
 }
 
