@@ -50,6 +50,7 @@ model Customer {
   address String?
   active Boolean @default(true)
   bookings Booking[]
+  invoices SalesInvoice[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([name])
@@ -96,6 +97,7 @@ model Booking {
   vehicle Vehicle? @relation(fields: [vehicleId], references: [id])
   driver Driver? @relation(fields: [driverId], references: [id])
   commission DriverCommission?
+  invoice SalesInvoice?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([pickupAt, status])
@@ -122,6 +124,8 @@ model Account {
   active Boolean @default(true)
   system Boolean @default(false)
   lines JournalLine[]
+  salesInvoice SalesInvoice?
+  receiptAllocations ReceiptAllocation[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([type, active])
@@ -195,4 +199,57 @@ model DriverCommissionPayment {
   createdAt DateTime @default(now())
   @@index([driverId, paidAt])
   @@index([commissionId, paidAt])
+}
+
+
+enum SaleType {
+  CASH
+  CREDIT
+}
+enum VatTreatment {
+  STANDARD
+  ZERO_RATED
+  EXEMPT
+  OUT_OF_SCOPE
+}
+enum SalesInvoiceStatus {
+  PAID
+  PARTIALLY_PAID
+  UNPAID
+}
+model SalesInvoice {
+  id String @id @default(cuid())
+  invoiceNumber String @unique
+  bookingId String @unique
+  customerId String
+  invoiceDate DateTime
+  saleType SaleType
+  vatTreatment VatTreatment
+  vatRate Decimal @db.Decimal(5,2)
+  subtotal Decimal @db.Decimal(14,2)
+  vatAmount Decimal @db.Decimal(14,2)
+  total Decimal @db.Decimal(14,2)
+  paidAmount Decimal @default(0) @db.Decimal(14,2)
+  status SalesInvoiceStatus @default(UNPAID)
+  journalEntryId String @unique
+  description String
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  allocations ReceiptAllocation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([customerId, status, invoiceDate])
+  @@index([invoiceDate, status])
+}
+model ReceiptAllocation {
+  id String @id @default(cuid())
+  receiptJournalEntryId String
+  invoiceId String
+  amount Decimal @db.Decimal(14,2)
+  receiptJournalEntry JournalEntry @relation(fields: [receiptJournalEntryId], references: [id], onDelete: Restrict)
+  invoice SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([receiptJournalEntryId, invoiceId])
+  @@index([invoiceId])
 }
