@@ -487,3 +487,60 @@ button.reportNavButton.selected{background:#eaf3fb!important;border-color:#b9d5e
 @media(prefers-reduced-motion:reduce){
  .reportsNavDropdown>summary.navItem,.reportsNavDropdown .reportSidebarSubnav a{transition:none!important}
 }
+
+
+/* HOWDAGE ERP DESIGN SYSTEM — Fresa-inspired navy / blue operational UI */
+:root{
+ --erp-navy:#142b43;--erp-navy-2:#1b3b59;--erp-blue:#246b9f;
+ --erp-blue-hover:#1b5886;--erp-blue-soft:#eaf3fa;--erp-border:#dfe7ee;
+ --erp-text:#26394b;--erp-muted:#718295;--erp-surface:#fff;--erp-page:#f3f6f9;
+ --erp-radius:7px;--erp-shadow:0 1px 3px rgba(19,43,66,.055)
+}
+html,body{font-family:Calibri,"Segoe UI",Arial,sans-serif!important;background:var(--erp-page);color:var(--erp-text)}
+.appShell{background:var(--erp-page)!important}
+.sidebar{background:var(--erp-navy)!important;border-right:1px solid #203b55}
+.brandMark{border-radius:7px!important;background:#edf4fa!important;color:var(--erp-navy)!important}
+.navItem{border-radius:5px!important;min-height:39px;font-size:14px!important;transition:background .14s ease,color .14s ease}
+.navItem:hover{background:#1c3d5b!important;color:#fff!important}
+.navItem.active{background:#214766!important;color:#fff!important;box-shadow:inset 3px 0 #69a9d5!important}
+.navTitle{font-size:10px!important;letter-spacing:1.2px!important}
+.mainArea{background:var(--erp-page)!important}
+.topbar{height:62px!important;border-bottom:1px solid var(--erp-border)!important;box-shadow:0 1px 2px rgba(20,43,67,.025);font-size:13px!important}
+.dashboardContent{max-width:1680px!important}
+.welcomeRow h1{font-size:28px!important;font-weight:700;letter-spacing:-.35px!important;color:#20364a!important}
+.welcomeRow p,.panelHead p{font-size:13px!important;color:var(--erp-muted)!important}
+.eyebrow{color:#3979a8!important;letter-spacing:1.25px!important;font-size:10px!important}
+.panel,.statCard,.stat,.bookingStats>div{border:1px solid var(--erp-border)!important;border-radius:var(--erp-radius)!important;box-shadow:var(--erp-shadow)!important;background:var(--erp-surface)!important}
+.panel{padding:20px!important}
+.panelHead h2{font-size:15px!important;font-weight:700!important;color:#263d52!important}
+.statCard strong,.bookingStats b{color:#20384e!important;font-weight:700}
+.statIcon{border-radius:6px!important;background:#edf4f9!important;color:#326f9b!important}
+.primaryBtn,.formActions button,.authCard button{
+ background:var(--erp-blue)!important;color:#fff!important;border:1px solid var(--erp-blue)!important;
+ border-radius:5px!important;box-shadow:none!important;font:600 13px Calibri,"Segoe UI",Arial,sans-serif!important;
+ transition:background .14s ease,border-color .14s ease!important
+}
+.primaryBtn:hover,.formActions button:hover,.authCard button:hover{background:var(--erp-blue-hover)!important;border-color:var(--erp-blue-hover)!important;transform:none!important}
+button:not(.logoutBtn):not(.navItem),input[type=submit]{
+ font-family:Calibri,"Segoe UI",Arial,sans-serif
+}
+button{cursor:pointer}
+.field input,.field select,.field textarea,.authCard input{
+ border:1px solid #cfd9e2!important;border-radius:5px!important;background:#fff;
+ font:13px Calibri,"Segoe UI",Arial,sans-serif!important;color:#26394b
+}
+.field input:focus,.field select:focus,.field textarea:focus,.authCard input:focus{
+ border-color:#5c91b7!important;box-shadow:0 0 0 2px rgba(36,107,159,.12)!important;outline:none
+}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:#f7f9fb;color:#75879a!important;font-size:10px!important;letter-spacing:.55px!important}
+td{font-size:13px!important;color:#53677a!important}
+tbody tr:hover td{background:#f8fbfd}
+.statusPill{border-radius:4px!important;font-size:10px!important;letter-spacing:.2px}
+.emptyState{color:var(--erp-muted)}
+@media(max-width:760px){
+ .sidebar{width:72px!important;padding:18px 8px!important}
+ .brandLink{justify-content:center}
+ .brandLink>span:last-child,.sidebar .navTitle,.sidebar .navItem:not(.active){display:none}
+ .topbar{padding:0 16px!important}
+}
