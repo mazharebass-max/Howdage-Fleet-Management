@@ -729,3 +729,68 @@ table td{font-size:11px!important}
  .lowerGrid{grid-template-columns:minmax(0,1fr)!important}
  .welcomeRow{align-items:flex-start!important;flex-direction:column!important}
 }
+
+/* Final alignment pass: one consistent sidebar and dashboard grid */
+body{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+.appShell{display:flex;align-items:stretch;min-height:100vh;background:#f4f6f8}
+.sidebar.fresaSidebar{width:252px;flex:0 0 252px;min-height:100vh;padding:24px 16px 18px;background:#17364f}
+.fresaSidebar .brandLink{min-height:58px;padding:2px 9px 18px;gap:11px}
+.fresaSidebar .brandMark{width:38px;height:38px;flex:0 0 38px;border-radius:6px;background:#e8f0f7;color:#173f60}
+.fresaSidebar .brandText{min-width:0}
+.fresaSidebar .brandLink b{font-size:19px;line-height:1.1;letter-spacing:.2px}
+.fresaSidebar .brandLink small{font-size:9px;letter-spacing:1.15px;margin-top:5px;color:#b7c8d7}
+.fresaSidebar .sideDivider{margin:0 5px 20px;background:#345168}
+.fresaSidebar .fresaNav{display:flex;flex:1;flex-direction:column;gap:18px;min-height:0;overflow-y:auto}
+.fresaSidebar .navGroup{margin:0}
+.fresaSidebar .navTitle{height:20px;padding:0 12px 8px;color:#a9bdcc;font-size:9px;line-height:12px;letter-spacing:1.2px}
+.fresaSidebar .navItem{width:100%;height:40px;min-height:40px;margin:2px 0;padding:0 12px;gap:11px;border-radius:5px;color:#d5e0e8;font-size:12px;line-height:1.2;box-shadow:none}
+.fresaSidebar .navItem:hover{background:#254a67;color:#fff}
+.fresaSidebar .navItem.active{background:#2a526f;color:#fff;box-shadow:inset 3px 0 #8db9dc}
+.fresaSidebar .navSvg{display:block;width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.fresaSidebar .reportsNavDropdown{margin:0;padding:0}
+.fresaSidebar .reportsNavDropdown>summary{list-style:none;cursor:pointer}
+.fresaSidebar .reportsNavDropdown>summary::-webkit-details-marker{display:none}
+.fresaSidebar .reportsNavChevron{margin-left:auto;color:#b7c8d7;font-size:15px;line-height:1;transition:transform .15s ease}
+.fresaSidebar .reportsNavDropdown[open] .reportsNavChevron{transform:rotate(180deg)}
+.fresaSidebar .reportSidebarSubnav{display:flex;flex-direction:column;gap:2px;margin:5px 0 2px 29px;padding-left:12px;border-left:1px solid #49657b}
+.fresaSidebar .reportSidebarSubnav a{display:flex;align-items:center;min-height:32px;padding:5px 8px;border-radius:4px;color:#c1d0dc;text-decoration:none;font-size:11px;line-height:1.25}
+.fresaSidebar .reportSidebarSubnav a:hover{background:#254a67;color:#fff}
+.fresaSidebar .sideBottom{min-height:62px;margin-top:auto;padding:15px 5px 0;gap:9px;border-top:1px solid #345168}
+.fresaSidebar .userAvatar{width:32px;height:32px;flex:0 0 32px;border-radius:6px;background:#e8f0f7;color:#173f60}
+.fresaSidebar .userInfo b{font-size:10px;color:#f2f6f9}
+.fresaSidebar .userInfo small{font-size:9px;color:#b7c8d7}
+.fresaSidebar .logoutBtn{width:28px;height:28px;border-radius:5px;color:#d5e0e8}
+.mainArea{min-width:0;flex:1;background:#f4f6f8}
+.fresaTopbar{height:66px;min-height:66px;padding:0 32px;gap:20px;border-bottom:1px solid #e4e9ee;background:#fff}
+.fresaCompany{display:flex;align-items:center;gap:10px;min-width:0}
+.fresaCompanyMark{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:5px;background:#eaf2f8;color:#1b527b;font-size:16px;font-weight:700}
+.fresaCompany>div{min-width:0}
+.fresaCompany b{display:block;color:#29445b;font-size:11px;letter-spacing:.65px;line-height:1.3}
+.fresaCompany small{display:block;margin-top:3px;color:#8293a2;font-size:9px;letter-spacing:.85px;line-height:1.2}
+.fresaTopbar .topRight{gap:10px;white-space:nowrap}
+.fresaTopbar .topUser{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.dashboardContent{width:100%;max-width:1540px;margin:0 auto;padding:30px 32px 34px}
+.dashboardContent .welcomeRow{min-height:72px;align-items:center;margin:0 0 22px}
+.dashboardContent .welcomeRow>div{min-width:0}
+.dashboardContent .welcomeRow h1{margin:6px 0 5px;font-size:26px;line-height:1.2;letter-spacing:-.35px}
+.dashboardContent .welcomeRow p{line-height:1.45}
+.dashboardContent .statGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.dashboardContent .statCard{min-height:116px;padding:16px 18px;border:1px solid #e1e7ed;border-radius:7px;box-shadow:0 1px 2px rgba(26,52,74,.025)}
+.dashboardContent .statTop{min-height:30px;gap:10px;font-size:11px}
+.dashboardContent .statIcon{width:30px;height:30px;flex:0 0 30px;border-radius:5px;background:#edf3f8;color:#37698f}
+.dashboardContent .statCard strong{margin:8px 0 2px;font-size:27px;line-height:1.15;color:#203c53}
+.dashboardContent .statCard small{font-size:10px;line-height:1.3}
+.dashboardContent .fleetLivePanel{margin:0 0 18px;padding:19px 20px}
+.dashboardContent .panelHead{min-height:38px;align-items:center;margin-bottom:14px;gap:14px}
+.dashboardContent .panelHead h2{font-size:14px;line-height:1.25}
+.dashboardContent .fleetStatusStrip{min-height:42px;align-items:center;justify-content:space-between;gap:10px 18px;padding:10px 14px}
+.dashboardContent .lowerGrid{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px;align-items:stretch}
+.dashboardContent .lowerGrid>.panel{min-width:0;min-height:260px;padding:19px 20px}
+.dashboardContent .snapshotMetric{min-height:57px}
+.dashboardContent .snapshotNote{line-height:1.5}
+.dashboardContent .primaryBtn,.dashboardContent button:not(.modalClose):not(.logoutBtn){border-radius:5px;background:#1d6597;border:1px solid #1d6597;box-shadow:none;text-shadow:none;transform:none}
+.dashboardContent .primaryBtn:hover,.dashboardContent button:not(.modalClose):not(.logoutBtn):hover{background:#174f79;border-color:#174f79;box-shadow:none;transform:none;filter:none}
+.dashboardContent .primaryBtn:active,.dashboardContent button:not(.modalClose):not(.logoutBtn):active{transform:none;box-shadow:none}
+@media(max-width:1100px){.sidebar.fresaSidebar{width:226px;flex-basis:226px}.dashboardContent{padding:26px 24px}.fresaTopbar{padding:0 24px}.dashboardContent .lowerGrid{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr)}}
+@media(max-width:800px){.fresaTopbar{padding:0 18px}.fresaTopbar .topUser{display:none}.dashboardContent .lowerGrid{grid-template-columns:1fr}.dashboardContent .statGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.sidebar.fresaSidebar{width:68px;flex-basis:68px;padding:18px 8px}.fresaSidebar .brandLink{justify-content:center;padding:0 0 18px}.fresaSidebar .brandText,.fresaSidebar .navTitle,.fresaSidebar .navItem span,.fresaSidebar .reportSidebarSubnav,.fresaSidebar .userInfo,.fresaSidebar .logoutBtn{display:none}.fresaSidebar .navItem{justify-content:center;padding:0}.fresaSidebar .navSvg{width:18px;height:18px}.fresaSidebar .sideBottom{justify-content:center;flex-direction:column;padding-top:12px}.fresaTopbar{height:auto;min-height:60px;padding:10px 13px}.fresaCompany b{font-size:9px}.fresaCompany small{font-size:8px}.dashboardContent{padding:22px 14px}.dashboardContent .welcomeRow{align-items:flex-start;flex-direction:column;gap:14px}.dashboardContent .welcomeRow h1{font-size:23px}.dashboardContent .statGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashboardContent .statCard{min-height:108px;padding:13px}.dashboardContent .fleetLivePanel,.dashboardContent .lowerGrid>.panel{padding:14px}.dashboardContent .fleetStatusStrip{justify-content:flex-start}.dashboardContent .lowerGrid{gap:12px}}
