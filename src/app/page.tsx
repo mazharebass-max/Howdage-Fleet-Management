@@ -8,7 +8,7 @@ import BookingModal from "./booking-modal";
 export const dynamic = "force-dynamic";
 
 const navGroups = [
-  { title: "WORKSPACE", items: [{ label: "Dashboard", href: "/", icon: "▦", active: true }, { label: "Bookings", href: "/bookings", icon: "▤" }, { label: "Dispatch", href: "/dispatch", icon: "⇄" }] },
+  { title: "WORKSPACE", items: [{ label: "Dashboard", href: "/", icon: "▦", active: true }, { label: "Bookings", href: "/bookings", icon: "▤" }, { label: "Dispatch", href: "/dispatch", icon: "⇄" }, { label: "Accounts", href: "/accounts", icon: "▧" }] },
   { title: "MASTER DATA", items: [{ label: "Customers", href: "/customers", icon: "♙" }, { label: "Vehicles", href: "/vehicles", icon: "▣" }, { label: "Drivers", href: "/drivers", icon: "♧" }] },
   { title: "INSIGHTS", items: [{ label: "Reports", href: "/reports", icon: "▥" }] },
 ];
