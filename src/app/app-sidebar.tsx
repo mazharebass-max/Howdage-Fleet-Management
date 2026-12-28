@@ -58,7 +58,7 @@ export default function AppSidebar({active,email,role}:Props){
  const showMaster=visibleMasterItems.length>0;
  const visibleReports=reportItems.filter(item=>!normalized||item.label.toLowerCase().includes(normalized));
  const showReports=!normalized||"reports".includes(normalized)||visibleReports.length>0;
- useEffect(()=>{if(active==="customers"||active==="drivers"||active==="vendors"||active==="vehicles")setMasterOpen(true);if(active==="reports")setReportsOpen(true);if(active==="accounts"||active==="payment-voucher"||active==="receipt-voucher"||active==="chart-of-accounts")setAccountsOpen(true);},[active]);
+ useEffect(()=>{if(active==="customers"||active==="drivers"||active==="vendors"||active==="vehicles")setMasterOpen(true);if(active==="reports")setReportsOpen(true);if(active==="accounts"||active==="payment-voucher"||active==="receipt-voucher"||active==="chart-of-accounts"||active==="sales-invoices")setAccountsOpen(true);},[active]);
  useEffect(()=>{
   const onShortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchRef.current?.focus();}};
   window.addEventListener("keydown",onShortcut);
