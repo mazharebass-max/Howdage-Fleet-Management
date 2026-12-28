@@ -140,3 +140,19 @@ body{background:#f5f8fc;color:var(--hd-text);font-family:Arial,"Segoe UI",sans-s
 
 .navIconSvg{display:block;flex:0 0 17px;width:17px;height:17px}
 @media(max-width:680px){.navItem .navIconSvg{flex:0 0 18px;width:18px;height:18px}}
+
+
+/* Calibri typography and modern, consistent action buttons */
+:root{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+button,.primaryBtn,.formActions button,.modalClose,.logoutBtn{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+.primaryBtn,.formActions button,.authCard button,button:not(.modalClose):not(.logoutBtn){border-radius:6px;font-weight:700;letter-spacing:.1px;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.primaryBtn,.formActions button,.authCard button{min-height:40px;padding:10px 17px;background:#1769aa;color:#fff;border:1px solid #1769aa;box-shadow:0 1px 2px rgba(20,68,108,.12);cursor:pointer}
+.primaryBtn:hover,.formActions button:hover,.authCard button:hover{background:#12558d;border-color:#12558d;box-shadow:0 3px 8px rgba(23,105,170,.18);transform:translateY(-1px)}
+.primaryBtn:active,.formActions button:active,.authCard button:active{transform:translateY(0);box-shadow:none}
+.primaryBtn:focus-visible,.formActions button:focus-visible,.authCard button:focus-visible,button:focus-visible{outline:3px solid rgba(23,105,170,.22);outline-offset:2px}
+.primaryBtn:disabled,.formActions button:disabled,.authCard button:disabled,button:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
+.modalClose{display:grid;place-items:center;border:1px solid #d9e4ee;background:#f5f9fd;color:#47627c;border-radius:6px;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.modalClose:hover{background:#eaf3fb;border-color:#bfd6e9;color:#1769aa}
+.navItem{transition:background-color .15s ease,color .15s ease}
+.field input,.field select,.field textarea,.journalLines input,.journalLines select{font-family:Calibri,"Segoe UI",Arial,sans-serif}
