@@ -4,6 +4,7 @@ type Props={active:string;email:string;role:string};
 const workspace=[
   {label:"Dashboard",href:"/",icon:"▦",key:"dashboard"},
   {label:"Bookings",href:"/bookings",icon:"▤",key:"bookings"},
+  {label:"Dispatch",href:"/dispatch",icon:"⇄",key:"dispatch"},
   {label:"Vehicle tracking",href:"/tracking",icon:"⌖",key:"tracking"},
   {label:"Accounts",href:"/accounts",icon:"▧",key:"accounts"}
 ];
