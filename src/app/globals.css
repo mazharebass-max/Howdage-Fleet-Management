@@ -223,3 +223,6 @@ button,.primaryBtn,.formActions button,.modalClose,.logoutBtn{font-family:Calibr
 .modalClose:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 3px 0 #c5d6e5,0 6px 12px rgba(34,65,92,.13)}
 .modalClose:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(34,65,92,.15),0 1px 0 #c5d6e5}
 @media(prefers-reduced-motion:reduce){.primaryBtn,.formActions button,.authCard button,button,.modalClose{transition:none}}
+
+/* Management reports */
+.reportDefinitions{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;padding:4px 2px}.reportDefinitions p{margin:0;padding:10px 12px;background:#f8fbfe;border:1px solid #e6edf4;border-radius:5px;color:#62758a;font-size:11px;line-height:1.55}.reportDefinitions b{color:#29435d}@media(max-width:680px){.reportDefinitions{grid-template-columns:1fr}}
