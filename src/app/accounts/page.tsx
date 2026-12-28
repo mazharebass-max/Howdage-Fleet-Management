@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+import JournalForm from "./journal-form";
+
+export const dynamic = "force-dynamic";
+const chart = [
+  ["1000","Cash on hand","ASSET"],["1010","Bank accounts","ASSET"],["1100","Accounts receivable","ASSET"],["1200","Prepaid expenses","ASSET"],["1500","Vehicles and equipment","ASSET"],["1590","Accumulated depreciation","ASSET"],
+  ["2000","Accounts payable","LIABILITY"],["2100","VAT payable","LIABILITY"],["2200","Accrued expenses","LIABILITY"],
+  ["3000","Owner capital","EQUITY"],["3100","Retained earnings","EQUITY"],
+  ["4000","Transport service revenue","REVENUE"],["4100","Other operating revenue","REVENUE"],
+  ["5000","Driver and trip costs","EXPENSE"],["5100","Fuel expense","EXPENSE"],["5200","Vehicle maintenance","EXPENSE"],["5300","Hired transport expense","EXPENSE"],["5400","Accommodation and trip expenses","EXPENSE"],["6000","Salaries and wages","EXPENSE"],["6100","Rent expense","EXPENSE"],["6200","Office and administrative expenses","EXPENSE"],["6300","Depreciation expense","EXPENSE"],["6400","Bank charges","EXPENSE"]
+] as const;
+const money=(n:number)=>"SAR "+n.toLocaleString("en-SA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nav=(active:string,email:string,role:string)=><aside className="sidebar"><Link className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link><div className="sideDivider"/><div className="navGroup"><div className="navTitle">WORKSPACE</div><Link className="navItem" href="/">▦　Dashboard</Link><Link className="navItem" href="/bookings">▤　Bookings</Link><Link className="navItem" href="/dispatch">⇄　Dispatch</Link><Link className="navItem ${active==="accounts"?"active":""}" href="/accounts">▧　Accounts</Link></div><div className="navGroup"><div className="navTitle">MASTER DATA</div><Link className="navItem" href="/customers">♙　Customers</Link><Link className="navItem" href="/vehicles">▣　Vehicles</Link><Link className="navItem" href="/drivers">♧　Drivers</Link></div><div className="sideBottom"><div className="userAvatar">{email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{email}</b><small>{role.replace("_"," ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out">↪</button></form></div></aside>;
+
+export default async function AccountsPage(){
+ const session=await getSession(); if(!session) redirect("/login");
+ await Promise.all(chart.map(([code,name,type])=>prisma.account.upsert({where:{code},update:{},create:{code,name,type:type as "ASSET"|"LIABILITY"|"EQUITY"|"REVENUE"|"EXPENSE",system:true}})));
+ const [accounts,entries,lines]=await Promise.all([
+  prisma.account.findMany({where:{active:true},orderBy:{code:"asc"}}),
+  prisma.journalEntry.findMany({take:30,where:{status:"POSTED"},orderBy:{entryDate:"desc"},include:{lines:{include:{account:true}}}}),
+  prisma.journalLine.findMany({where:{journalEntry:{status:"POSTED"}},include:{account:true,journalEntry:true}})
+ ]);
+ const totals=new Map<string,{debit:number;credit:number}>();
+ for(const l of lines){const v=totals.get(l.accountId)||{debit:0,credit:0};v.debit+=Number(l.debit);v.credit+=Number(l.credit);totals.set(l.accountId,v);}
+ const rows=accounts.map(a=>{const t=totals.get(a.id)||{debit:0,credit:0};const balance=a.type==="ASSET"||a.type==="EXPENSE"?t.debit-t.credit:t.credit-t.debit;return {...a,...t,balance};});
+ const sum=(type:string)=>rows.filter(a=>a.type===type).reduce((n,a)=>n+a.balance,0);
+ const revenue=sum("REVENUE"),expenses=sum("EXPENSE"),profit=revenue-expenses;
+ const assets=rows.filter(a=>a.type==="ASSET").reduce((n,a)=>n+a.balance,0);
+ const liabilities=rows.filter(a=>a.type==="LIABILITY").reduce((n,a)=>n+a.balance,0);
+ const equity=rows.filter(a=>a.type==="EQUITY").reduce((n,a)=>n+a.balance,0)+profit;
+ const debitTotal=rows.reduce((n,a)=>n+a.debit,0),creditTotal=rows.reduce((n,a)=>n+a.credit,0);
+ const canPost=["SUPER_ADMIN","ADMIN","FINANCE"].includes(session.role);
+ return <div className="appShell">{nav("accounts",session.email,session.role)}<main className="mainArea"><header className="topbar"><div><span className="crumb">Workspace</span><span className="crumbSep">/</span><b>Accounts</b></div><div className="topRight"><span className="liveDot"/> Accounting</div></header><div className="dashboardContent">
+ <div className="welcomeRow"><div><div className="eyebrow">FINANCE & ACCOUNTING</div><h1>Accounts</h1><p>Double-entry general ledger, journals and financial statements.</p></div><span className="statusPill confirmed">CORE LEDGER ACTIVE</span></div>
+ <section className="statGrid accountingStats"><article className="statCard"><div className="statTop">Total revenue</div><strong>{money(revenue)}</strong><small>Posted ledger entries</small></article><article className="statCard"><div className="statTop">Total expenses</div><strong>{money(expenses)}</strong><small>Posted ledger entries</small></article><article className="statCard"><div className="statTop">Net profit / (loss)</div><strong>{money(profit)}</strong><small>Revenue less expenses</small></article><article className="statCard"><div className="statTop">Journal balance</div><strong>{money(debitTotal)}</strong><small>Debits {money(debitTotal)} · Credits {money(creditTotal)}</small></article></section>
+ <section className="panel accountingPanel"><div className="panelHead"><div><h2>Financial position</h2><p>Based on all posted journals. Current period profit is included in equity.</p></div></div><div className="financePosition"><div><small>Total assets</small><b>{money(assets)}</b></div><div><small>Total liabilities</small><b>{money(liabilities)}</b></div><div><small>Total equity incl. current profit</small><b>{money(equity)}</b></div><div><small>Liabilities + equity</small><b>{money(liabilities+equity)}</b></div></div></section>
+ <section className="panel accountingPanel"><div className="panelHead"><div><h2>Post a journal entry</h2><p>Enter balanced debit and credit lines. Posted journals update the general ledger and statements.</p></div></div><JournalForm accounts={accounts} canPost={canPost}/></section>
+ <section className="panel accountingPanel"><div className="panelHead"><div><h2>Trial balance</h2><p>Account balances from posted entries only.</p></div></div><div className="tableWrap"><table><thead><tr><th>CODE</th><th>ACCOUNT</th><th>TYPE</th><th>DEBIT BALANCE</th><th>CREDIT BALANCE</th></tr></thead><tbody>{rows.map(a=><tr key={a.id}><td className="refCell">{a.code}</td><td>{a.name}</td><td>{a.type}</td><td>{a.balance>0&&["ASSET","EXPENSE"].includes(a.type)?money(a.balance):"—"}</td><td>{a.balance>0&&!["ASSET","EXPENSE"].includes(a.type)?money(a.balance):"—"}</td></tr>)}</tbody><tfoot><tr><th colSpan={3}>TOTAL</th><th>{money(rows.filter(a=>["ASSET","EXPENSE"].includes(a.type)).reduce((n,a)=>n+a.balance,0))}</th><th>{money(rows.filter(a=>["LIABILITY","EQUITY","REVENUE"].includes(a.type)).reduce((n,a)=>n+a.balance,0))}</th></tr></tfoot></table></div></section>
+ <section className="panel accountingPanel"><div className="panelHead"><div><h2>Recent journal entries</h2><p>Latest posted transactions.</p></div></div>{entries.length?<div className="tableWrap"><table><thead><tr><th>REFERENCE</th><th>DATE</th><th>NARRATION</th><th>LINES</th><th>DEBIT / CREDIT</th><th>STATUS</th></tr></thead><tbody>{entries.map(e=><tr key={e.id}><td className="refCell">{e.reference}</td><td>{new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(e.entryDate)}</td><td>{e.description}</td><td>{e.lines.length}</td><td>{money(Number(e.totalDebit))}</td><td><span className="statusPill confirmed">POSTED</span></td></tr>)}</tbody></table></div>:<div className="emptyState"><b>No journal entries yet</b><p>Post your first balanced journal to begin the general ledger.</p></div>}</section>
+ <section className="panel accountingPanel"><div className="panelHead"><div><h2>Chart of accounts</h2><p>Default Howdage transport business account structure. SAR reporting currency.</p></div></div><div className="tableWrap"><table><thead><tr><th>CODE</th><th>ACCOUNT NAME</th><th>CLASSIFICATION</th><th>STATUS</th></tr></thead><tbody>{accounts.map(a=><tr key={a.id}><td className="refCell">{a.code}</td><td>{a.name}</td><td>{a.type}</td><td><span className="statusPill confirmed">ACTIVE</span></td></tr>)}</tbody></table></div></section>
+ <footer className="footerNote">HOWDAGE FLEET MANAGEMENT <span>•</span> ACCOUNTS MODULE · PHASE 1</footer>
+ </div></main></div>;
+}
