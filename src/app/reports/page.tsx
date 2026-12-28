@@ -16,6 +16,8 @@ export default async function ReportsPage() {
     include: { vehicle: true, driver: true, customer: true }
   }), prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, select: { id: true, registration: true, type: true, capacity: true } })]);
 
+  const cashLines = await prisma.journalLine.findMany({where:{journalEntry:{status:"POSTED"},account:{code:{in:["1000","1010"]}}},include:{account:true,journalEntry:{include:{lines:{include:{account:true}}}}},orderBy:{journalEntry:{entryDate:"asc"}}});
+  const cashBookRows = cashLines.map(line=>({id:line.id,date:line.journalEntry.entryDate.toISOString(),reference:line.journalEntry.reference,description:line.journalEntry.description,cashAccountCode:line.account.code,cashAccountName:line.account.name,debit:Number(line.debit),credit:Number(line.credit),counterAccounts:line.journalEntry.lines.filter(other=>other.id!==line.id).map(other=>other.account.code+" · "+other.account.name).join(", ")}));
   const commissionRecords = await prisma.driverCommission.findMany({ orderBy: { createdAt: "desc" }, include: { driver: true, booking: { include: { customer: true } }, payments: { orderBy: { paidAt: "desc" } } } });
   const commissionRows = commissionRecords.map(c => ({ id:c.id, reference:c.reference, bookingReference:c.booking.reference, customer:c.booking.customer?.name || "Unknown customer", driver:c.driver.name, tripDate:c.booking.pickupAt.toISOString(), amount:Number(c.amount), paid:c.payments.reduce((sum,p)=>sum+Number(p.amount),0), status:c.status }));
 
@@ -41,7 +43,7 @@ export default async function ReportsPage() {
     <AppSidebar active="reports" email={session.email} role={session.role}/>
     <main className="mainArea">
       <header className="topbar"><div><Link href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Reports & Analytics</b></div><div className="topRight"><span className="liveDot"/> Management intelligence</div></header>
-      <ReportCenter rows={rows} commissionRows={commissionRows} fleetVehicles={fleetVehicles} generatedAt={new Date().toISOString()} />
+      <ReportCenter rows={rows} commissionRows={commissionRows} fleetVehicles={fleetVehicles} cashBookRows={cashBookRows} generatedAt={new Date().toISOString()} />
     </main>
   </div>;
 }
