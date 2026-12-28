@@ -61,7 +61,7 @@ export default async function Home() {
     <main className="mainArea">
       <header className="topbar"><div><span className="crumb">Workspace</span><span className="crumbSep">/</span><b>Dashboard</b></div><div className="topRight"><span className="liveDot"/> Live fleet <span className="topDivider"/> <DashboardAutoRefresh /> <span className="topDivider"/> <span className="dateLabel">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date())}</span></div></header>
       <div className="dashboardContent">
-        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><Link target="_blank" rel="noopener noreferrer" href="/bookings#new-booking" className="primaryBtn">＋ New booking</Link></div>
+        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><Link href="/bookings#new-booking" className="primaryBtn">＋ New booking</Link></div>
         <section className="statGrid">{cards.map(card => <article className="statCard" key={card.label}><div className="statTop"><span>{card.label}</span><span className="statIcon">{card.icon}</span></div><strong>{card.value}</strong><small>{card.hint}</small></article>)}</section>
         <section className="panel recentPanel fleetLivePanel">
           <div className="panelHead"><div><h2>Live vehicle status</h2><p>Operational status from current and upcoming bookings</p></div><Link target="_blank" rel="noopener noreferrer" href="/vehicles" className="textLink">Manage fleet →</Link></div>
