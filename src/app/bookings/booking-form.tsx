@@ -9,6 +9,7 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [driverId, setDriverId] = useState("");
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     const formElement = event.currentTarget;
@@ -40,7 +41,11 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
     <div className="formSectionTitle">Vehicle & driver assignment <span className="optionalLabel">Optional at booking stage</span></div>
     <div className="formGrid">
       <label className="field">Vehicle<select name="vehicleId" defaultValue=""><option value="">Not assigned</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.registration} · {v.type} · capacity {v.capacity}</option>)}</select></label>
-      <label className="field">Driver<select name="driverId" defaultValue=""><option value="">Not assigned</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+      <label className="field">Driver<select name="driverId" value={driverId} onChange={e=>setDriverId(e.target.value)}><option value="">Not assigned</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+    </div>
+    <div className="formSectionTitle">Driver commission <span className="optionalLabel">Optional · per booking</span></div>
+    <div className="formGrid">
+      <label className="field">Driver commission (SAR)<input name="driverCommissionAmount" type="number" min="0" step="0.01" placeholder="Leave blank if not applicable" disabled={!driverId}/><span className="fieldHint">Select a driver above to enter the agreed commission for this trip.</span></label>
     </div>
     <div className="formSectionTitle">Charges & notes</div>
     <div className="formGrid">
