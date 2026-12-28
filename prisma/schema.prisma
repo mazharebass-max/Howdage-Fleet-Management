@@ -13,6 +13,17 @@ enum UserRole {
   FINANCE
   VIEWER
 }
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+enum JournalStatus {
+  DRAFT
+  POSTED
+}
 enum BookingStatus {
   DRAFT
   CONFIRMED
@@ -98,4 +109,45 @@ model AuditLog {
   createdAt DateTime @default(now())
   @@index([entity, entityId])
   @@index([createdAt])
+}
+
+model Account {
+  id String @id @default(cuid())
+  code String @unique
+  name String
+  type AccountType
+  active Boolean @default(true)
+  system Boolean @default(false)
+  lines JournalLine[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([type, active])
+}
+model JournalEntry {
+  id String @id @default(cuid())
+  reference String @unique
+  entryDate DateTime
+  description String
+  status JournalStatus @default(DRAFT)
+  totalDebit Decimal @db.Decimal(14,2)
+  totalCredit Decimal @db.Decimal(14,2)
+  createdById String?
+  postedById String?
+  postedAt DateTime?
+  lines JournalLine[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([entryDate, status])
+}
+model JournalLine {
+  id String @id @default(cuid())
+  journalEntryId String
+  accountId String
+  description String?
+  debit Decimal @default(0) @db.Decimal(14,2)
+  credit Decimal @default(0) @db.Decimal(14,2)
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account Account @relation(fields: [accountId], references: [id])
+  @@index([accountId])
+  @@index([journalEntryId])
 }
