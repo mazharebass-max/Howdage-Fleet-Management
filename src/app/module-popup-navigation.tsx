@@ -15,7 +15,7 @@ export default function ModulePopupNavigation() {
       const anchor = target?.closest("a") as HTMLAnchorElement | null;
       if (!anchor || anchor.hasAttribute("download") || anchor.target === "_blank") return;
       const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || url.pathname === "/login" || url.pathname === "/setup") return;
+      if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || url.pathname === "/login" || url.pathname === "/setup" || url.pathname === "/reports") return;
       if (url.hash && url.pathname === window.location.pathname) return;
       event.preventDefault();
       event.stopPropagation();
