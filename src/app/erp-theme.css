@@ -188,3 +188,26 @@ tbody tr:hover{background:#fafcfd}
 .commissionMessage{margin-top:12px}
 .commissionSub{display:block;margin-top:3px;color:#8393a0;font-size:10px}
 @media(max-width:760px){.commissionActions{grid-template-columns:minmax(0,1fr)}.commissionStats b{font-size:18px}}
+
+
+/* Smart, searchable module navigation */
+.fresaSidebar .navSearchWrap{height:38px;min-height:38px;display:flex;align-items:center;gap:8px;margin:0 2px 18px;padding:0 10px;border:1px solid #36536a;border-radius:5px;background:#19384f;color:#a9bfd0}
+.fresaSidebar .navSearchWrap .navSvg{width:15px;height:15px;flex:0 0 15px;color:#a9bfd0}
+.fresaSidebar .navSearchInput{width:100%;min-width:0;height:32px;padding:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#f4f8fb!important;font:12px Calibri,"Segoe UI",Arial,sans-serif!important}
+.fresaSidebar .navSearchInput::placeholder{color:#a9bac8;opacity:1}
+.fresaSidebar .navSearchWrap:focus-within{border-color:#7eabc9;background:#1d4059;box-shadow:0 0 0 2px rgba(126,171,201,.13)}
+.fresaSidebar .navSearchWrap kbd{flex:0 0 auto;padding:3px 5px;border:1px solid #49657a;border-radius:3px;background:#24445b;color:#b8c8d5;font:9px Calibri,"Segoe UI",Arial,sans-serif;white-space:nowrap}
+.fresaSidebar .navSearchClear{width:20px;height:20px;flex:0 0 20px;border:0;border-radius:3px;background:transparent;color:#dce7ef;font-size:17px;line-height:1;cursor:pointer}
+.fresaSidebar .navSearchClear:hover{background:#31536b}
+.fresaSidebar .navNoResults,.fresaSidebar .navNoMatches{display:block;padding:12px;color:#a9bdcc;font-size:11px;line-height:1.5}
+.fresaSidebar .reportSidebarSubnav a{transition:background .14s ease,color .14s ease,padding-left .14s ease}
+.fresaSidebar .reportSidebarSubnav a:hover{padding-left:12px}
+.fresaSidebar .navItem{transition:background .14s ease,color .14s ease,border-color .14s ease}
+@media(max-width:680px){
+ .fresaSidebar .navSearchWrap{height:34px;min-height:34px;margin:0 1px 5px}
+ .fresaSidebar .navSearchInput{height:28px;font-size:11px!important}
+ .fresaSidebar .navSearchWrap kbd{font-size:8px}
+ .fresaSidebar .fresaNav{align-items:flex-start}
+ .fresaSidebar .navGroup{align-items:flex-start}
+ .fresaSidebar .reportsNavDropdown>summary{height:34px!important;min-height:34px!important}
+}
