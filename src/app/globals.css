@@ -113,3 +113,27 @@ tbody tr:hover{background:#fafbf9}
 .accountingPanel tfoot th{padding:12px 10px;border-top:1px solid #dfe7e1;color:#30483d;font-size:10px}
 @media(max-width:900px){.financePosition{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.accountingStats .statCard strong{font-size:19px}.financePosition{gap:8px}.financePosition>div{padding:11px}.financePosition b{font-size:14px}}
+
+/* Howdage clean white and blue operations interface */
+:root{color-scheme:light;--hd-blue:#1769aa;--hd-blue-dark:#12558d;--hd-border:#dfe7ef;--hd-text:#243447}
+body{background:#f5f8fc;color:var(--hd-text);font-family:Arial,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.appShell,.mainArea{background:#f5f8fc;color:var(--hd-text)}
+.sidebar{background:#fff;color:#26384b;border-right:1px solid var(--hd-border);width:248px;padding:25px 16px 18px}
+.brandLink{color:#20364d}.brandLink b{color:#20364d;font-size:20px;letter-spacing:0}.brandLink small{color:#8293a5;letter-spacing:1px}
+.brandMark{background:#eaf3fb;color:#1769aa;border:1px solid #d7e7f6;border-radius:7px}
+.sideDivider,.sideBottom{border-color:#e8edf3;background-color:transparent}.sideDivider{background:#e8edf3}
+.navTitle{color:#8998a8}.navItem{color:#536579;border-radius:5px;font-size:12px;height:40px}.navItem:hover,.navItem.active{background:#edf5fc;color:#155d98}.navItem.active{box-shadow:inset 3px 0 #1769aa}
+.userAvatar{background:#eaf3fb;color:#1769aa;border-radius:6px}.userInfo b{color:#34495e}.userInfo small,.logoutBtn{color:#8493a3}
+.topbar{background:#fff;border-bottom:1px solid var(--hd-border);color:#33485d}.crumb{color:#8090a1}.topRight{color:#687c90}.liveDot{background:#27835b;box-shadow:none}
+.dashboardContent{max-width:1540px}.eyebrow{color:#1769aa;letter-spacing:1.15px}.welcomeRow h1{color:#22364b;font-weight:700;letter-spacing:-.45px}.welcomeRow p,.panelHead p{color:#77889a}
+.primaryBtn,.formActions button{background:#1769aa;border-radius:5px}.primaryBtn:hover,.formActions button:hover{background:#12558d}
+.statCard,.panel{background:#fff;border:1px solid var(--hd-border);border-radius:6px;box-shadow:none}.statTop{color:#6e8093}.statIcon{background:#edf5fc;color:#1769aa;border-radius:5px}.statCard strong{color:#243b52;font-weight:700}.statCard small{color:#8392a2}
+.panelHead h2{color:#2a4056;font-weight:700}th{color:#8191a1;border-color:#e8edf2}td{color:#566a7e;border-color:#edf1f5}tbody tr:hover{background:#f8fbfe}.refCell{color:#1769aa}
+.statusPill{border-radius:4px}.statusPill.confirmed{background:#eaf3fb;color:#1769aa}.statusPill.completed{background:#eaf6ef;color:#27734b}
+.emptyIcon{background:#edf5fc;color:#1769aa;border-radius:6px}.snapshotIcon.blue{background:#edf5fc;color:#1769aa}.snapshotIcon.green{background:#eaf6ef;color:#28754e}.snapshotIcon.amber{background:#fff5e5;color:#9b6a19}.snapshotMetric{border-color:#edf1f5}.snapshotMetric b{color:#2a4056}.snapshotNote,.footerNote{color:#8998a7}
+.bookingStats>div{background:#fff;border:1px solid var(--hd-border);border-radius:6px}.bookingStats small{color:#7b8c9d}.bookingStats b{color:#253e56}
+.formSectionTitle{color:#245d8b;border-color:#e8edf2}.field{color:#53677b}.field input,.field select,.field textarea,.journalLines select,.journalLines input{border-color:#d7e1eb;border-radius:4px;color:#2d4358}.field input:focus,.field select:focus,.field textarea:focus,.journalLines select:focus,.journalLines input:focus{border-color:#4b91c8;box-shadow:0 0 0 2px rgba(23,105,170,.10)}.formActions{border-color:#e8edf2}
+.fleetStatusStrip{background:#f8fbfe;border-color:#e6edf4;border-radius:5px}.fleetStatusStrip b{color:#29445f}
+.accountingStats .statCard strong{font-size:23px;letter-spacing:-.25px}.accountingPanel{margin-bottom:16px}.financePosition>div{background:#f8fbfe;border:1px solid #e6edf4;border-radius:5px}.financePosition b{color:#23415f}.journalLines{border:1px solid #e8edf2;border-radius:5px}.journalLines select,.journalLines input{background:#fff}.accountingPanel tfoot th{border-color:#e3eaf1;color:#29435d}
+.modalBackdrop{background:rgba(22,43,65,.48);backdrop-filter:none}.bookingModal{border:1px solid #dce6ef;box-shadow:0 14px 42px rgba(24,49,74,.16);border-radius:7px}
+@media(max-width:680px){.sidebar{width:68px}.brandLink>span:last-child{display:none}.navItem{justify-content:center}.navItem.active{font-size:0}.navIcon{font-size:16px}.topbar{padding:0 15px}.dashboardContent{padding:23px 15px}.welcomeRow h1{font-size:23px}}
