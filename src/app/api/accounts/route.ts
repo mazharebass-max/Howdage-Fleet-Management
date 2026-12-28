@@ -32,9 +32,11 @@ export async function GET(request:NextRequest){
  if(!session)return NextResponse.json({error:"Please sign in again."},{status:401});
  const name=request.nextUrl.searchParams.get("name")||"";
  const suggestion=inferNature(name);
+ const requested=request.nextUrl.searchParams.get("type");
+ const selected=types.includes(requested as AccountKind)?requested as AccountKind:suggestion.type;
  let code:string|null=null;
- if(name.trim().length>=2){try{code=await nextCode(suggestion.type);}catch{}}
- return NextResponse.json({type:suggestion.type,confidence:suggestion.confidence,code});
+ if(name.trim().length>=2){try{code=await nextCode(selected);}catch{}}
+ return NextResponse.json({type:selected,confidence:suggestion.confidence,code});
 }
 export async function POST(request:NextRequest){
  const session=await getSession();
