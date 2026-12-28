@@ -17,7 +17,7 @@ function NavIcon({name}:{name:string}){
 }
 
 const groups=[
-  {title:"OVERVIEW",items:[{label:"Dashboard",href:"/",key:"dashboard",icon:"dashboard"}]},
+  {title:"WORKSPACE",items:[{label:"Dashboard",href:"/",key:"dashboard",icon:"dashboard"}]},
   {title:"OPERATIONS",items:[{label:"Bookings",href:"/bookings",key:"bookings",icon:"bookings"},{label:"Vehicle tracking",href:"/tracking",key:"tracking",icon:"tracking"}]},
   {title:"FINANCE",items:[{label:"Accounts",href:"/accounts",key:"accounts",icon:"accounts"}]},
   {title:"MASTER DATA",items:[{label:"Customers",href:"/customers",key:"customers",icon:"customers"},{label:"Vehicles",href:"/vehicles",key:"vehicles",icon:"vehicles"},{label:"Drivers",href:"/drivers",key:"drivers",icon:"drivers"}]}
