@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import DashboardAutoRefresh from "./dashboard-auto-refresh";
+import BookingModal from "./booking-modal";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function Home() {
   if (!session) redirect("/login");
 
   const now = new Date();
-  const [bookings, customers, vehicles, drivers, upcoming, recent, fleet] = await Promise.all([
+  const [bookings, customers, vehicles, drivers, upcoming, recent, fleet, customerOptions, vehicleOptions, driverOptions] = await Promise.all([
     prisma.booking.count(),
     prisma.customer.count({ where: { active: true } }),
     prisma.vehicle.count(),
@@ -28,6 +29,9 @@ export default async function Home() {
       orderBy: { registration: "asc" },
       include: { bookings: { where: { status: { in: ["CONFIRMED", "DISPATCHED"] } }, orderBy: { pickupAt: "asc" }, include: { customer: true, driver: true } } }
     }),
+    prisma.customer.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, select: { id: true, registration: true, type: true, capacity: true } }),
+    prisma.driver.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const fleetRows = fleet.map(vehicle => {
     const dispatched = vehicle.bookings.find(b => b.status === "DISPATCHED" && (!b.returnAt || b.returnAt > now));
@@ -61,7 +65,7 @@ export default async function Home() {
     <main className="mainArea">
       <header className="topbar"><div><span className="crumb">Workspace</span><span className="crumbSep">/</span><b>Dashboard</b></div><div className="topRight"><span className="liveDot"/> Live fleet <span className="topDivider"/> <DashboardAutoRefresh /> <span className="topDivider"/> <span className="dateLabel">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date())}</span></div></header>
       <div className="dashboardContent">
-        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><Link href="/bookings#new-booking" className="primaryBtn">＋ New booking</Link></div>
+        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><BookingModal customers={customerOptions} vehicles={vehicleOptions} drivers={driverOptions}/></div>
         <section className="statGrid">{cards.map(card => <article className="statCard" key={card.label}><div className="statTop"><span>{card.label}</span><span className="statIcon">{card.icon}</span></div><strong>{card.value}</strong><small>{card.hint}</small></article>)}</section>
         <section className="panel recentPanel fleetLivePanel">
           <div className="panelHead"><div><h2>Live vehicle status</h2><p>Operational status from current and upcoming bookings</p></div><Link target="_blank" rel="noopener noreferrer" href="/vehicles" className="textLink">Manage fleet →</Link></div>
