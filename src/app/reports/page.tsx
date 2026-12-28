@@ -16,6 +16,9 @@ export default async function ReportsPage() {
     include: { vehicle: true, driver: true, customer: true }
   });
 
+  const commissionRecords = await prisma.driverCommission.findMany({ orderBy: { createdAt: "desc" }, include: { driver: true, booking: { include: { customer: true } }, payments: { orderBy: { paidAt: "desc" } } } });
+  const commissionRows = commissionRecords.map(c => ({ id:c.id, reference:c.reference, bookingReference:c.booking.reference, customer:c.booking.customer?.name || "Unknown customer", driver:c.driver.name, tripDate:c.booking.pickupAt.toISOString(), amount:Number(c.amount), paid:c.payments.reduce((sum,p)=>sum+Number(p.amount),0), status:c.status }));
+
   const rows = bookings.map((b) => ({
     id: b.id,
     reference: b.reference,
@@ -38,7 +41,7 @@ export default async function ReportsPage() {
     <AppSidebar active="reports" email={session.email} role={session.role}/>
     <main className="mainArea">
       <header className="topbar"><div><Link href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Reports & Analytics</b></div><div className="topRight"><span className="liveDot"/> Management intelligence</div></header>
-      <ReportCenter rows={rows} generatedAt={new Date().toISOString()} />
+      <ReportCenter rows={rows} commissionRows={commissionRows} generatedAt={new Date().toISOString()} />
     </main>
   </div>;
 }
