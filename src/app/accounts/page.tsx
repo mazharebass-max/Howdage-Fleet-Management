@@ -21,10 +21,11 @@ export default async function AccountsPage({searchParams}:{searchParams:Promise<
  const params=await searchParams; const view=params.view||"dashboard";
  const session=await getSession(); if(!session) redirect("/login");
  await Promise.all(chart.map(([code,name,type])=>prisma.account.upsert({where:{code},update:{},create:{code,name,type:type as "ASSET"|"LIABILITY"|"EQUITY"|"REVENUE"|"EXPENSE",system:true}})));
- const [accounts,entries,lines]=await Promise.all([
+ const [accounts,entries,lines,customers]=await Promise.all([
   prisma.account.findMany({where:{active:true},orderBy:{code:"asc"}}),
   prisma.journalEntry.findMany({take:30,where:{status:"POSTED"},orderBy:{entryDate:"desc"},include:{lines:{include:{account:true}}}}),
-  prisma.journalLine.findMany({where:{journalEntry:{status:"POSTED"}},include:{account:true,journalEntry:true}})
+  prisma.journalLine.findMany({where:{journalEntry:{status:"POSTED"}},include:{account:true,journalEntry:true}}),
+  prisma.customer.findMany({where:{active:true},orderBy:{name:"asc"},select:{id:true,name:true}})
  ]);
  const totals=new Map<string,{debit:number;credit:number}>();
  for(const l of lines){const v=totals.get(l.accountId)||{debit:0,credit:0};v.debit+=Number(l.debit);v.credit+=Number(l.credit);totals.set(l.accountId,v);}
@@ -46,7 +47,7 @@ export default async function AccountsPage({searchParams}:{searchParams:Promise<
  <section className="panel accountingPanel"><div className="panelHead"><div><h2>Recent journal entries</h2><p>Latest posted transactions.</p></div></div>{entries.length?<div className="tableWrap"><table><thead><tr><th>REFERENCE</th><th>DATE</th><th>NARRATION</th><th>LINES</th><th>DEBIT / CREDIT</th><th>STATUS</th></tr></thead><tbody>{entries.map(e=><tr key={e.id}><td className="refCell">{e.reference}</td><td>{new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(e.entryDate)}</td><td>{e.description}</td><td>{e.lines.length}</td><td>{money(Number(e.totalDebit))}</td><td><span className="statusPill confirmed">POSTED</span></td></tr>)}</tbody></table></div>:<div className="emptyState"><b>No journal entries yet</b><p>Post your first balanced journal to begin the general ledger.</p></div>}</section>
  </>}
  {view==="payment-voucher"&&<section className="panel accountingPanel"><div className="panelHead"><div><h2>Cash / Bank Payment Voucher</h2><p>Record payments to suppliers, drivers and other payees with one or more account allocations.</p></div><span className="statusPill confirmed">PV</span></div><PaymentVoucherForm accounts={accounts} canPost={canPost}/></section>}
- {view==="receipt-voucher"&&<section className="panel accountingPanel"><div className="panelHead"><div><h2>Cash / Bank Receipt Voucher</h2><p>Record customer collections, advances and other receipts.</p></div><span className="statusPill confirmed">RV</span></div><ReceiptVoucherForm accounts={accounts} canPost={canPost}/></section>}
+ {view==="receipt-voucher"&&<section className="panel accountingPanel"><div className="panelHead"><div><h2>Cash / Bank Receipt Voucher</h2><p>Record customer collections, advances and other receipts.</p></div><span className="statusPill confirmed">RV</span></div><ReceiptVoucherForm accounts={accounts} customers={customers} canPost={canPost}/></section>}
  <footer className="footerNote">HOWDAGE FLEET MANAGEMENT <span>•</span> ACCOUNTS MODULE · PHASE 1</footer>
  </div></main></div>;
 }
