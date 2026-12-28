@@ -285,3 +285,12 @@ tbody tr:hover{background:#fafcfd}
 @media(max-width:680px){
  .fresaSidebar .reportSidebarSubnav{border-color:#91a69a!important;background:#50675c!important}
 }
+
+
+/* Reliable controlled navigation disclosures */
+.fresaSidebar .reportsNavDropdown{position:relative;}
+.fresaSidebar .reportsNavDropdown>button.navItem{appearance:none;-webkit-appearance:none;text-align:left;cursor:pointer;}
+.fresaSidebar .reportsNavDropdown>button.navItem:focus-visible{outline:2px solid #e4ecdf!important;outline-offset:2px!important;}
+.fresaSidebar .reportsNavDropdown>button[aria-expanded="true"] .reportsNavChevron{transform:rotate(180deg);}
+.fresaSidebar .reportSidebarSubnav a.active{background:#71887b;color:#fff;font-weight:700;}
+@media(max-width:680px){.fresaSidebar .reportsNavDropdown{position:relative;}}
