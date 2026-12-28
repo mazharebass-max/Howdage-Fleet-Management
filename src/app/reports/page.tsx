@@ -11,10 +11,10 @@ export default async function ReportsPage() {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const bookings = await prisma.booking.findMany({
+  const [bookings, fleetVehicles] = await Promise.all([prisma.booking.findMany({
     orderBy: { pickupAt: "desc" },
     include: { vehicle: true, driver: true, customer: true }
-  });
+  }), prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, select: { id: true, registration: true, type: true, capacity: true } })]);
 
   const commissionRecords = await prisma.driverCommission.findMany({ orderBy: { createdAt: "desc" }, include: { driver: true, booking: { include: { customer: true } }, payments: { orderBy: { paidAt: "desc" } } } });
   const commissionRows = commissionRecords.map(c => ({ id:c.id, reference:c.reference, bookingReference:c.booking.reference, customer:c.booking.customer?.name || "Unknown customer", driver:c.driver.name, tripDate:c.booking.pickupAt.toISOString(), amount:Number(c.amount), paid:c.payments.reduce((sum,p)=>sum+Number(p.amount),0), status:c.status }));
@@ -41,7 +41,7 @@ export default async function ReportsPage() {
     <AppSidebar active="reports" email={session.email} role={session.role}/>
     <main className="mainArea">
       <header className="topbar"><div><Link href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Reports & Analytics</b></div><div className="topRight"><span className="liveDot"/> Management intelligence</div></header>
-      <ReportCenter rows={rows} commissionRows={commissionRows} generatedAt={new Date().toISOString()} />
+      <ReportCenter rows={rows} commissionRows={commissionRows} fleetVehicles={fleetVehicles} generatedAt={new Date().toISOString()} />
     </main>
   </div>;
 }
