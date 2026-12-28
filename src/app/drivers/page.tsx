@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppSidebar from "./app-sidebar";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -15,13 +16,7 @@ export default async function DriversPage() {
   });
 
   return <div className="appShell">
-    <aside className="sidebar">
-      <Link className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link>
-      <div className="sideDivider"/>
-      <div className="navGroup"><div className="navTitle">WORKSPACE</div><Link className="navItem" href="/reports">▥　Reports</Link><Link className="navItem" href="/">▦　Dashboard</Link><Link className="navItem" href="/bookings">▤　Bookings</Link><Link className="navItem" href="/dispatch">⇄　Dispatch</Link></div>
-      <div className="navGroup"><div className="navTitle">MASTER DATA</div><Link className="navItem" href="/customers">♙　Customers</Link><Link className="navItem" href="/vehicles">▣　Vehicles</Link><Link className="navItem active" href="/drivers">♧　Drivers</Link></div>
-      <div className="sideBottom"><div className="userAvatar">{session.email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{session.email}</b><small>{session.role.replace("_"," ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out">↪</button></form></div>
-    </aside>
+    <AppSidebar active="drivers" email={session.email} role={session.role}/>
     <main className="mainArea">
       <header className="topbar"><div><Link href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Drivers</b></div><div className="topRight"><span className="liveDot"/> System online</div></header>
       <div className="dashboardContent">
