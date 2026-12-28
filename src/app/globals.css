@@ -95,3 +95,21 @@ tbody tr:hover{background:#fafbf9}
 .bookingModal .formActions{position:sticky;bottom:-28px;background:#fff;padding:15px 0 2px;margin-top:17px}
 @keyframes bookingModalIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:680px){.modalBackdrop{padding:0;align-items:stretch}.bookingModal{width:100%;max-height:100dvh;border-radius:0;padding:20px 16px 24px}.bookingModalHead h2{font-size:19px}.bookingModal .formActions{bottom:-24px}}
+
+/* Accounts and general ledger */
+.accountingStats .statCard strong{font-size:23px;letter-spacing:-.45px}
+.accountingPanel{margin-bottom:17px}
+.financePosition{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.financePosition>div{background:#f8faf8;border:1px solid #e9eeea;border-radius:6px;padding:15px}
+.financePosition small{display:block;color:#7e8b85;font-size:10px;line-height:1.4}
+.financePosition b{display:block;color:#293b35;font-size:17px;margin-top:8px;overflow-wrap:anywhere}
+.journalForm .formGrid{margin-bottom:17px}
+.journalLines{border:1px solid #edf0ed;border-radius:6px}
+.journalLines table{min-width:600px}
+.journalLines select,.journalLines input{width:100%;min-width:100px;height:34px;padding:6px 8px;border:1px solid #dce3de;border-radius:4px;background:white;color:#40534b;font:11px inherit}
+.journalLines select{min-width:220px}
+.journalLines td{padding:7px 8px}
+.journalLines tfoot th{color:#334a40}
+.accountingPanel tfoot th{padding:12px 10px;border-top:1px solid #dfe7e1;color:#30483d;font-size:10px}
+@media(max-width:900px){.financePosition{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.accountingStats .statCard strong{font-size:19px}.financePosition{gap:8px}.financePosition>div{padding:11px}.financePosition b{font-size:14px}}
