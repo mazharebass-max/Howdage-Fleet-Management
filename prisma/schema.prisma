@@ -71,6 +71,8 @@ model Driver {
   licenseNo String? @unique
   active Boolean @default(true)
   bookings Booking[]
+  commissions DriverCommission[]
+  commissionPayments DriverCommissionPayment[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -93,6 +95,7 @@ model Booking {
   customer Customer @relation(fields: [customerId], references: [id])
   vehicle Vehicle? @relation(fields: [vehicleId], references: [id])
   driver Driver? @relation(fields: [driverId], references: [id])
+  commission DriverCommission?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([pickupAt, status])
@@ -150,4 +153,46 @@ model JournalLine {
   account Account @relation(fields: [accountId], references: [id])
   @@index([accountId])
   @@index([journalEntryId])
+}
+
+
+enum CommissionStatus {
+  APPROVED
+  PARTIALLY_PAID
+  PAID
+}
+
+model DriverCommission {
+  id String @id @default(cuid())
+  reference String @unique
+  bookingId String @unique
+  driverId String
+  amount Decimal @db.Decimal(12,2)
+  status CommissionStatus @default(APPROVED)
+  notes String?
+  createdById String?
+  booking Booking @relation(fields: [bookingId], references: [id])
+  driver Driver @relation(fields: [driverId], references: [id])
+  payments DriverCommissionPayment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([driverId, createdAt])
+  @@index([status, createdAt])
+}
+
+model DriverCommissionPayment {
+  id String @id @default(cuid())
+  reference String @unique
+  commissionId String
+  driverId String
+  amount Decimal @db.Decimal(12,2)
+  paidAt DateTime @default(now())
+  method String?
+  notes String?
+  recordedById String?
+  commission DriverCommission @relation(fields: [commissionId], references: [id])
+  driver Driver @relation(fields: [driverId], references: [id])
+  createdAt DateTime @default(now())
+  @@index([driverId, paidAt])
+  @@index([commissionId, paidAt])
 }
