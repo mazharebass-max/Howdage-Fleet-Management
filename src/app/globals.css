@@ -423,3 +423,12 @@ button.reportNavButton:hover{background:#f3f7fb!important;border-color:#cbdceb!i
 button.reportNavButton.selected{background:#eaf3fb!important;border-color:#b9d5eb!important;color:#1769aa!important;box-shadow:inset 0 -2px #247bbd!important}
 .reportMain{width:100%!important;min-width:0!important;overflow:visible!important}
 @media(max-width:900px){.reportRail{overflow-x:auto!important;flex-wrap:nowrap!important}.reportMain{overflow-x:auto!important}}
+
+
+/* Reports are nested under the single primary Reports item in the app sidebar. */
+.reportSidebarSubnav{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px 28px;padding:4px 0 4px 12px;border-left:2px solid #dce8f2}
+.reportSidebarSubnav a{display:block;padding:7px 9px;border-radius:4px;color:#62778a;text-decoration:none;font:500 13px Calibri,"Segoe UI",Arial,sans-serif;line-height:1.25}
+.reportSidebarSubnav a:hover{background:#f1f6fa;color:#1769aa}
+.reportWorkspace{display:block!important;width:100%;min-width:0}
+.reportRail{display:none!important}
+.reportMain{width:100%!important;min-width:0!important;overflow:visible!important}
