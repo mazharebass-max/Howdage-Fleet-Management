@@ -8,12 +8,6 @@ import BookingModal from "./booking-modal";
 
 export const dynamic = "force-dynamic";
 
-const navGroups = [
-  { title: "WORKSPACE", items: [{ label: "Dashboard", href: "/", icon: "▦", active: true }, { label: "Bookings", href: "/bookings", icon: "▤" }, { label: "Dispatch", href: "/dispatch", icon: "⇄" }, { label: "Vehicle tracking", href: "/tracking", icon: "⌖" }, { label: "Accounts", href: "/accounts", icon: "▧" }] },
-  { title: "MASTER DATA", items: [{ label: "Customers", href: "/customers", icon: "♙" }, { label: "Vehicles", href: "/vehicles", icon: "▣" }, { label: "Drivers", href: "/drivers", icon: "♧" }] },
-  { title: "INSIGHTS", items: [{ label: "Reports", href: "/reports", icon: "▥" }] },
-];
-
 export default async function Home() {
   const session = await getSession();
   if (!session) redirect("/login");
@@ -54,14 +48,16 @@ export default async function Home() {
     { label: "Available vehicles", value: fleetCounts.available, hint: "Ready for assignment", icon: "▣" },
     { label: "Vehicles on trip", value: fleetCounts.onTrip, hint: "Currently dispatched", icon: "⇢" },
     { label: "Reserved vehicles", value: fleetCounts.reserved, hint: "Upcoming confirmed trips", icon: "◷" },
+    { label: "Active drivers", value: drivers, hint: "Available driver records", icon: "♧" },
+    { label: "Active customers", value: customers, hint: "Registered customers", icon: "♙" },
   ];
   const money = (value: unknown) => value == null ? "—" : `SAR ${Number(value).toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <div className="appShell">
     <AppSidebar active="dashboard" email={session.email} role={session.role}/>
     <main className="mainArea">
-      <header className="topbar"><div><span className="crumb">Workspace</span><span className="crumbSep">/</span><b>Dashboard</b></div><div className="topRight"><span className="liveDot"/> Live fleet <span className="topDivider"/> <DashboardAutoRefresh /> <span className="topDivider"/> <span className="dateLabel">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date())}</span></div></header>
+      <header className="topbar fresaTopbar"><div className="fresaCompany"><span className="fresaCompanyMark">H</span><div><b>HOWDAGE FLEET MANAGEMENT</b><small>FLEET & TRANSPORT OPERATIONS</small></div></div><div className="topRight"><span className="liveDot"/><span>Live fleet</span><span className="topDivider"/><DashboardAutoRefresh/><span className="topDivider"/><span className="dateLabel">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date())}</span><span className="topDivider"/><span className="topUser">{session.email}</span></div></header>
       <div className="dashboardContent">
-        <div className="welcomeRow"><div><div className="eyebrow">OPERATIONS OVERVIEW</div><h1>Good to have you back</h1><p>Here is the current position of your fleet and transport operations.</p></div><BookingModal customers={customerOptions} vehicles={vehicleOptions} drivers={driverOptions}/></div>
+        <div className="welcomeRow"><div><div className="eyebrow">HOME / DASHBOARD</div><h1>Welcome to Howdage</h1><p>Track and manage bookings, fleet availability, drivers and transport operations.</p></div><BookingModal customers={customerOptions} vehicles={vehicleOptions} drivers={driverOptions}/></div>
         <section className="statGrid">{cards.map(card => <article className="statCard" key={card.label}><div className="statTop"><span>{card.label}</span><span className="statIcon">{card.icon}</span></div><strong>{card.value}</strong><small>{card.hint}</small></article>)}</section>
         <section className="panel recentPanel fleetLivePanel">
           <div className="panelHead"><div><h2>Live vehicle status</h2><p>Operational status from current and upcoming bookings</p></div><Link href="/vehicles" className="textLink">Manage fleet →</Link></div>
