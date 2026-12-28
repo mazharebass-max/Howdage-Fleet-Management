@@ -137,3 +137,6 @@ body{background:#f5f8fc;color:var(--hd-text);font-family:Arial,"Segoe UI",sans-s
 .accountingStats .statCard strong{font-size:23px;letter-spacing:-.25px}.accountingPanel{margin-bottom:16px}.financePosition>div{background:#f8fbfe;border:1px solid #e6edf4;border-radius:5px}.financePosition b{color:#23415f}.journalLines{border:1px solid #e8edf2;border-radius:5px}.journalLines select,.journalLines input{background:#fff}.accountingPanel tfoot th{border-color:#e3eaf1;color:#29435d}
 .modalBackdrop{background:rgba(22,43,65,.48);backdrop-filter:none}.bookingModal{border:1px solid #dce6ef;box-shadow:0 14px 42px rgba(24,49,74,.16);border-radius:7px}
 @media(max-width:680px){.sidebar{width:68px}.brandLink>span:last-child{display:none}.navItem{justify-content:center}.navItem.active{font-size:0}.navIcon{font-size:16px}.topbar{padding:0 15px}.dashboardContent{padding:23px 15px}.welcomeRow h1{font-size:23px}}
+
+.navIconSvg{display:block;flex:0 0 17px;width:17px;height:17px}
+@media(max-width:680px){.navItem .navIconSvg{flex:0 0 18px;width:18px;height:18px}}
