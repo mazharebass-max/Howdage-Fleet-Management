@@ -14,14 +14,12 @@ export default async function Home() {
   const now = new Date();
   const dayStart = new Date(now); dayStart.setHours(0,0,0,0);
   const dayEnd = new Date(now); dayEnd.setHours(23,59,59,999);
-  const [bookingCount, customers, vehiclesCount, drivers, upcoming, todayBookings, recent, fleet, customerOptions, vehicleOptions, driverOptions] = await Promise.all([
-    prisma.booking.count(),
+  const [customers, vehiclesCount, drivers, upcoming, todayBookings, fleet, customerOptions, vehicleOptions, driverOptions] = await Promise.all([
     prisma.customer.count({ where: { active: true } }),
     prisma.vehicle.count({ where: { active: true } }),
     prisma.driver.count({ where: { active: true } }),
     prisma.booking.count({ where: { pickupAt: { gte: now }, status: { in: ["CONFIRMED", "DISPATCHED"] } } }),
     prisma.booking.findMany({ where: { pickupAt: { gte: dayStart, lte: dayEnd }, status: { in: ["CONFIRMED", "DISPATCHED"] } }, take: 8, orderBy: { pickupAt: "asc" }, include: { customer: true, vehicle: true, driver: true } }),
-    prisma.booking.findMany({ take: 5, orderBy: { createdAt: "desc" }, include: { customer: true, vehicle: true, driver: true } }),
     prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, include: { bookings: { where: { status: { in: ["CONFIRMED", "DISPATCHED"] } }, orderBy: { pickupAt: "asc" }, include: { customer: true, driver: true } } } }),
     prisma.customer.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, select: { id: true, registration: true, type: true, capacity: true } }),
@@ -63,18 +61,14 @@ export default async function Home() {
               <div className="fleetBar" aria-label="Fleet status distribution"><i className="fleetBarAvailable" style={{width:`${fleetRows.length?available/fleetRows.length*100:0}%`}}/><i className="fleetBarTrip" style={{width:`${fleetRows.length?onTrip/fleetRows.length*100:0}%`}}/><i className="fleetBarReserved" style={{width:`${fleetRows.length?reserved/fleetRows.length*100:0}%`}}/><i className="fleetBarAttention" style={{width:`${fleetRows.length?attention/fleetRows.length*100:0}%`}}/></div>
               <div className="fleetLegend"><span><i className="legendAvailable"/>Available <b>{available}</b></span><span><i className="legendTrip"/>On trip <b>{onTrip}</b></span><span><i className="legendReserved"/>Reserved <b>{reserved}</b></span><span><i className="legendAttention"/>Attention <b>{attention}</b></span></div>
             </div>
-            <div className="erpTableWrap"><table><thead><tr><th>VEHICLE</th><th>STATUS</th><th>NEXT / CURRENT BOOKING</th><th>DRIVER</th></tr></thead><tbody>{fleetRows.slice(0,7).map(v=><tr key={v.id}><td><b className="refCell">{v.registration}</b><small className="fleetSub">{v.type} · {v.capacity} seats</small></td><td><span className={`statusPill ${statusClass(v.status)}`}>{v.status}</span></td><td>{v.booking?<><b>{v.booking.reference}</b><small className="fleetSub">{v.booking.customer.name}</small></>:"—"}</td><td>{v.booking?.driver?.name||"Not assigned"}</td></tr>)}</tbody></table>{!fleetRows.length&&<div className="erpEmpty">No active vehicles registered. <Link href="/vehicles">Add vehicles</Link></div>}</div>
+            <div className="erpTableWrap"><table><thead><tr><th>VEHICLE</th><th>STATUS</th><th>DRIVER</th></tr></thead><tbody>{fleetRows.slice(0,7).map(v=><tr key={v.id}><td><b className="refCell">{v.registration}</b><small className="fleetSub">{v.type} · {v.capacity} seats</small></td><td><span className={`statusPill ${statusClass(v.status)}`}>{v.status}</span></td><td>{v.booking?.driver?.name||"Not assigned"}</td></tr>)}</tbody></table>{!fleetRows.length&&<div className="erpEmpty">No active vehicles registered. <Link href="/vehicles">Add vehicles</Link></div>}</div>
             <div className="erpFootnote">Vehicle status is calculated from booking and dispatch records. GPS positions are not shown until a tracking provider is connected.</div>
           </article>
           <article className="panel erpPanel todayPanel">
             <div className="erpPanelHead"><div><h2>Today’s operations</h2><p>{todayBookings.length} confirmed or dispatched pickups today</p></div><Link href="/bookings" className="textLink">All bookings →</Link></div>
             {todayBookings.length? <div className="todayList">{todayBookings.map(b=><div className="todayItem" key={b.id}><div className="todayTime">{time(b.pickupAt)}</div><div className="todayRail"><i/></div><div className="todayDetails"><b>{b.origin} <span>→</span> {b.destination}</b><small>{b.customer.name} · {b.reference}</small><div className="todayMeta"><span>{b.vehicle?.registration||"Vehicle pending"}</span><span>{b.driver?.name||"Driver pending"}</span></div></div><span className={`statusPill ${b.status.toLowerCase()}`}>{b.status}</span></div>)}</div>:<div className="erpEmpty todayEmpty"><b>No scheduled pickups today</b><span>New bookings will appear here when scheduled for today.</span></div>}
-            <div className="todayFooter"><span>{customers} active customers</span><span>{drivers} active drivers</span><span>{bookingCount} total bookings</span></div>
+            <div className="todayFooter"><span>{customers} active customers</span><span>{drivers} active drivers</span></div>
           </article>
-        </section>
-        <section className="panel erpPanel recentBookingsPanel">
-          <div className="erpPanelHead"><div><h2>Recent bookings</h2><p>Latest bookings entered into Howdage</p></div><Link href="/bookings" className="textLink">View booking register →</Link></div>
-          {recent.length?<div className="erpTableWrap"><table><thead><tr><th>BOOKING REF.</th><th>CUSTOMER</th><th>ROUTE</th><th>PICKUP DATE</th><th>VEHICLE</th><th>STATUS</th></tr></thead><tbody>{recent.map(b=><tr key={b.id}><td className="refCell">{b.reference}</td><td>{b.customer.name}</td><td>{b.origin} → {b.destination}</td><td>{shortDate(b.pickupAt)}</td><td>{b.vehicle?.registration||"Unassigned"}</td><td><span className={`statusPill ${b.status.toLowerCase()}`}>{b.status}</span></td></tr>)}</tbody></table></div>:<div className="erpEmpty">No bookings have been recorded yet. <Link href="/bookings">Create your first booking</Link>.</div>}
         </section>
         <footer className="footerNote">HOWDAGE FLEET MANAGEMENT <span>•</span> OPERATIONS WORKSPACE</footer>
       </div>
