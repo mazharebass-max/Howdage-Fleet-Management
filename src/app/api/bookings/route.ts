@@ -7,12 +7,12 @@ import { getSession } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 function calculateDriverCommission(origin: string, destination: string): number {
-  const normalize = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
+  const normalize = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   const classify = (value: string) => {
     const place = normalize(value);
-    if (/\\b(makkah|mecca|mka)\\b/.test(place)) return "makkah";
-    if (/\\b(jeddah|jed|kaia)\\b/.test(place) || place.includes("jeddah airport") || place.includes("king abdulaziz international airport")) return "jeddah";
-    if (/\\b(madinah|madina|medina)\\b/.test(place)) return "madinah";
+    if (/\b(makkah|mecca|mka)\b/.test(place)) return "makkah";
+    if (/\b(jeddah|jed|kaia)\b/.test(place) || place.includes("jeddah airport") || place.includes("king abdulaziz international airport")) return "jeddah";
+    if (/\b(madinah|madina|medina)\b/.test(place)) return "madinah";
     return "";
   };
   const from = classify(origin), to = classify(destination);
