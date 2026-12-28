@@ -349,3 +349,64 @@ button,.primaryBtn,.formActions button,.modalClose,.logoutBtn{font-family:Calibr
 @media(max-width:900px){.reportCenter{padding:20px 16px}.reportWorkspace{grid-template-columns:1fr}.reportRail{min-height:0;padding:10px}.reportRailTitle,.reportRailFoot{display:none}.reportRail{display:flex;gap:6px;overflow:auto}.reportNavGroup{display:contents}.reportNavGroupTitle{display:none}.reportNavButton{width:auto;white-space:nowrap;flex:0 0 auto}.reportAnalysisGrid{grid-template-columns:1fr}.reportWideCard{grid-column:auto}}
 @media(max-width:600px){.reportTopHeading{display:block}.reportActions{margin-top:13px}.reportViewHead{display:block}.reportPeriodTag{display:inline-block;margin-top:9px}.reportKpis{grid-template-columns:1fr 1fr;gap:7px}.reportKpis article{padding:10px;gap:7px}.reportKpiIcon{width:29px;height:29px;flex-basis:29px}.reportKpis strong{font-size:15px}.reportFilterBar label{min-width:calc(50% - 8px)}.reportBarValue{font-size:7px}.reportCard{padding:12px}.reportTableCard{padding:0}}
 @media print{.sidebar,.topbar,.reportRail,.reportActions,.reportFilterBar,.reportQuickRanges{display:none!important}.reportCenter{padding:0;max-width:none}.reportWorkspace{display:block}.reportCard,.reportKpis article{break-inside:avoid;box-shadow:none}.reportTableWrap{overflow:visible}.reportTable{min-width:0}.reportTable th,.reportTable td{font-size:8px;padding:6px}.reportFootnote{break-inside:avoid}}
+
+
+/* Reports refinement: fit the workspace to its actual content width */
+.reportCenter{width:100%;min-width:0;box-sizing:border-box;container-type:inline-size;overflow-x:hidden}
+.reportCenter *{box-sizing:border-box}
+.reportWorkspace{width:100%;min-width:0;grid-template-columns:minmax(0,224px) minmax(0,1fr);gap:14px}
+.reportRail{min-width:0;width:100%}
+.reportMain{min-width:0;width:100%;overflow:hidden}
+.reportViewHead>div{min-width:0}
+.reportPeriodTag{flex-shrink:0}
+.reportFilterBar{min-width:0}
+.reportFilterBar label{flex:1 1 115px;min-width:0}
+.reportFilterBar .reportReset{flex:0 0 auto}
+
+/* Keep report navigation visually consistent with a modern ERP */
+button.reportNavButton,
+button.reportNavButton:hover,
+button.reportNavButton:focus,
+button.reportNavButton:active{
+  min-height:38px!important;height:auto!important;padding:9px 10px!important;
+  border:1px solid transparent!important;border-radius:5px!important;
+  background:#fff!important;color:#526b82!important;
+  box-shadow:none!important;text-shadow:none!important;
+  transform:none!important;filter:none!important;
+  font:600 12px Calibri,"Segoe UI",Arial,sans-serif!important;
+}
+button.reportNavButton:hover{background:#f2f7fb!important;border-color:#e2edf5!important;color:#1769aa!important}
+button.reportNavButton.selected{background:#eaf3fb!important;border-color:#d9e9f5!important;color:#1769aa!important;box-shadow:inset 3px 0 #247bbd!important}
+button.reportNavButton .reportNavIcon{color:#6d8ca7!important}
+button.reportNavButton.selected .reportNavIcon{color:#1769aa!important}
+button.reportQuickRanges,
+.reportQuickRanges button,
+button.reportReset,
+button.reportCardHead>button{
+  box-shadow:none!important;text-shadow:none!important;transform:none!important;filter:none!important
+}
+.reportQuickRanges button:hover,button.reportReset:hover,button.reportCardHead>button:hover{
+  box-shadow:none!important;transform:none!important;filter:none!important
+}
+
+/* Container-based responsiveness also works inside embedded module workspaces */
+@container (max-width: 760px){
+  .reportCenter{padding:16px 12px}
+  .reportWorkspace{grid-template-columns:minmax(0,1fr);gap:12px}
+  .reportRail{display:flex;align-items:center;gap:6px;min-height:0;padding:8px;overflow-x:auto;overflow-y:hidden}
+  .reportRailTitle,.reportRailFoot,.reportNavGroupTitle{display:none!important}
+  .reportNavGroup{display:contents}
+  button.reportNavButton{width:auto;flex:0 0 auto;white-space:nowrap}
+  .reportMain{width:100%;min-width:0}
+  .reportAnalysisGrid{grid-template-columns:minmax(0,1fr)}
+  .reportWideCard{grid-column:auto}
+  .reportKpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reportTopHeading{display:block}
+  .reportActions{margin-top:12px}
+}
+@container (max-width: 440px){
+  .reportKpis{grid-template-columns:minmax(0,1fr)}
+  .reportFilterBar label{flex:1 1 calc(50% - 8px)}
+  .reportViewHead{display:block}
+  .reportPeriodTag{display:inline-block;margin-top:8px}
+}
