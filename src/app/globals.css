@@ -184,3 +184,42 @@ button,.primaryBtn,.formActions button,.modalClose,.logoutBtn{font-family:Calibr
 .trackingFleetPanel{margin-bottom:16px}
 @media(max-width:1050px){.trackingStats{grid-template-columns:repeat(2,minmax(0,1fr))}.trackingGrid{grid-template-columns:1fr}}
 @media(max-width:680px){.trackingStats{gap:8px}.trackingStats>article{padding:12px}.trackingStats b{font-size:20px}.mapFrame{height:260px}.panelHead{gap:8px}.connectionBadge{font-size:8px}}
+
+ 
+/* Premium dimensional action buttons */
+:root{--hd-action-top:#3295e2;--hd-action-mid:#1976c5;--hd-action-bottom:#125a9d;--hd-action-shadow:rgba(13,75,130,.28)}
+.primaryBtn,.formActions button,.authCard button,button:not(.modalClose):not(.logoutBtn){
+  position:relative;
+  isolation:isolate;
+  border:1px solid #0f5f9f;
+  border-radius:9px;
+  background:linear-gradient(180deg,var(--hd-action-top) 0%,var(--hd-action-mid) 52%,var(--hd-action-bottom) 100%);
+  color:#fff;
+  text-shadow:0 1px 0 rgba(0,35,70,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 0 rgba(0,38,78,.22),0 3px 0 #0b477c,0 6px 13px var(--hd-action-shadow);
+  transform:translateY(0);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease,background .16s ease;
+}
+.primaryBtn:hover,.formActions button:hover,.authCard button:hover,button:not(.modalClose):not(.logoutBtn):not(:disabled):hover{
+  background:linear-gradient(180deg,#48a5ee 0%,#2386d5 52%,#1768ad 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -2px 0 rgba(0,38,78,.18),0 4px 0 #0b477c,0 9px 18px rgba(13,75,130,.3);
+  transform:translateY(-2px);
+  filter:saturate(1.08);
+}
+.primaryBtn:active,.formActions button:active,.authCard button:active,button:not(.modalClose):not(.logoutBtn):not(:disabled):active{
+  transform:translateY(2px);
+  box-shadow:inset 0 2px 4px rgba(0,35,70,.24),0 1px 0 #0b477c,0 2px 5px rgba(13,75,130,.18);
+}
+.primaryBtn:focus-visible,.formActions button:focus-visible,.authCard button:focus-visible,button:focus-visible{
+  outline:3px solid rgba(35,139,216,.28);outline-offset:3px;
+}
+.primaryBtn:disabled,.formActions button:disabled,.authCard button:disabled,button:disabled{
+  filter:grayscale(.25);opacity:.62;transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #7893aa;cursor:not-allowed;
+}
+.modalClose{
+  box-shadow:inset 0 1px 0 #fff,0 2px 0 #d4e0eb,0 4px 9px rgba(34,65,92,.09);
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.modalClose:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 3px 0 #c5d6e5,0 6px 12px rgba(34,65,92,.13)}
+.modalClose:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(34,65,92,.15),0 1px 0 #c5d6e5}
+@media(prefers-reduced-motion:reduce){.primaryBtn,.formActions button,.authCard button,button,.modalClose{transition:none}}
