@@ -7,16 +7,17 @@ type BookingRow = {
   driver: string; origin: string; destination: string; pickupAt: string; returnAt: string | null;
   status: string; passengers: number; revenue: number; actualCost: number | null; estimatedCost: number | null;
 };
-type Props = { rows: BookingRow[]; generatedAt: string };
-type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips";
+type CommissionRow = { id:string; reference:string; bookingReference:string; customer:string; driver:string; tripDate:string; amount:number; paid:number; status:string };
+type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; generatedAt: string };
+type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions";
 const fmt = (n: number) => "SAR " + n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shortMoney = (n: number) => n >= 1000000 ? "SAR " + (n/1000000).toFixed(1) + "m" : n >= 1000 ? "SAR " + (n/1000).toFixed(1) + "k" : fmt(n);
 const dateText = (s: string) => new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric"}).format(new Date(s));
 const csvCell = (v: unknown) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
 
-export default function ReportCenter({ rows, generatedAt }: Props) {
+export default function ReportCenter({ rows, commissionRows, generatedAt }: Props) {
   const [report, setReport] = useState<ReportKey>("overview");
-  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips"].includes(value)) setReport(value as ReportKey); }, []);
+  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions"].includes(value)) setReport(value as ReportKey); }, []);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [vehicle, setVehicle] = useState("all");
@@ -75,8 +76,9 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
       header=[report.toUpperCase(),"TRIPS","REVENUE","ACTUAL EXPENSE","ESTIMATED EXPENSE","ACTUAL NET"];
       data=arr.map(x=>[x.name,String(x.trips),x.income.toFixed(2),x.actual.toFixed(2),x.estimated.toFixed(2),x.actualCount===x.trips?(x.income-x.actual).toFixed(2):"Incomplete cost data"]);
     } else {
-      header=["REFERENCE","CUSTOMER","VEHICLE","DRIVER","ORIGIN","DESTINATION","PICKUP DATE","STATUS","PASSENGERS","REVENUE","ACTUAL COST","ESTIMATED COST"];
-      data=filtered.map(r=>[r.reference,r.customer,r.vehicle,r.driver,r.origin,r.destination,dateText(r.pickupAt),r.status,String(r.passengers),r.revenue.toFixed(2),r.actualCost?.toFixed(2)??"",r.estimatedCost?.toFixed(2)??""]);
+      if(report==="commissions"){header=["COMMISSION REF","BOOKING","CUSTOMER","DRIVER","TRIP DATE","COMMISSION","PAID","OUTSTANDING","STATUS"];data=commissionRows.map(c=>[c.reference,c.bookingReference,c.customer,c.driver,dateText(c.tripDate),c.amount.toFixed(2),c.paid.toFixed(2),Math.max(0,c.amount-c.paid).toFixed(2),c.status]);}
+      else {header=["REFERENCE","CUSTOMER","VEHICLE","DRIVER","ORIGIN","DESTINATION","PICKUP DATE","STATUS","PASSENGERS","REVENUE","ACTUAL COST","ESTIMATED COST"];
+      data=filtered.map(r=>[r.reference,r.customer,r.vehicle,r.driver,r.origin,r.destination,dateText(r.pickupAt),r.status,String(r.passengers),r.revenue.toFixed(2),r.actualCost?.toFixed(2)??"",r.estimatedCost?.toFixed(2)??""]);}
     }
     const csv=[header,...data].map(row=>row.map(csvCell).join(",")).join("\r\n");
     const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
@@ -88,6 +90,7 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
     {key:"driver",label:"Driver performance",group:"FLEET REPORTS",icon:"♙"},
     {key:"customer",label:"Customer revenue",group:"COMMERCIAL",icon:"♧"},
     {key:"trips",label:"Trip register",group:"OPERATIONS",icon:"▤"},
+    {key:"commissions",label:"Driver commission",group:"FINANCE",icon:"SAR"},
   ];
   const activeLabel=nav.find(n=>n.key===report)?.label||"Reports";
   const setRange=(days:number)=>{const end=new Date();const start=new Date();start.setDate(end.getDate()-days);setFrom(start.toISOString().slice(0,10));setTo(end.toISOString().slice(0,10));};
@@ -99,7 +102,7 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
     </div>
     <div className="reportWorkspace">
       <section className="reportMain">
-        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
+        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
         <div className="reportFilterBar">
           <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
           <label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
@@ -128,6 +131,7 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
         {report==="vehicle"&&<ReportAggregate rows={vehicleRows} label="Vehicle" expanded={expanded} setExpanded={setExpanded} />}
         {report==="driver"&&<ReportAggregate rows={driverRows} label="Driver" expanded={expanded} setExpanded={setExpanded} />}
         {report==="customer"&&<ReportAggregate rows={customerRows} label="Customer" expanded={expanded} setExpanded={setExpanded} />}
+        {report==="commissions"&&<CommissionReport rows={commissionRows}/ >}
         {report==="trips"&&<section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Booking / trip register</h3><p>Transaction-level listing. Select a row to inspect its details.</p></div><span>{filtered.length} records</span></div><div className="reportSearch"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search reference, customer, vehicle, driver or route…"/></div><BookingTable rows={filtered} expanded={expanded} setExpanded={setExpanded}/></section>}
         <div className="reportFootnote"><span>ⓘ</span><p><b>Data definitions:</b> Revenue comes from booking revenue. Actual and estimated costs are shown separately. Trip contribution is only calculated when every completed trip in the selection has an actual cost. General ledger expenses, fuel-card transactions, maintenance bills and driver commissions are not yet allocated to trips; they are not included in these figures.</p></div>
       </section>
@@ -142,3 +146,5 @@ function ReportAggregate({rows,label,expanded,setExpanded}:{rows:{name:string;tr
 function BookingTable({rows,expanded,setExpanded}:{rows:BookingRow[];expanded:string|null;setExpanded:(v:string|null)=>void}){
   return <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>REFERENCE</th><th>CUSTOMER</th><th>VEHICLE / DRIVER</th><th>ROUTE</th><th>PICKUP</th><th>REVENUE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><><tr key={r.id} className="reportClickableRow" onClick={()=>setExpanded(expanded===r.id?null:r.id)}><td><b className="reportRef">{r.reference}</b></td><td>{r.customer}</td><td>{r.vehicle}<small className="reportCellSub">{r.driver}</small></td><td>{r.origin} → {r.destination}</td><td>{dateText(r.pickupAt)}</td><td>{fmt(r.revenue)}</td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status}</span></td></tr>{expanded===r.id&&<tr key={r.id+"-detail"}><td colSpan={7}><div className="reportTripDetail"><span><small>Booking reference</small><b>{r.reference}</b></span><span><small>Passengers</small><b>{r.passengers}</b></span><span><small>Actual cost</small><b>{r.actualCost===null?"Not recorded":fmt(r.actualCost)}</b></span><span><small>Estimated cost</small><b>{r.estimatedCost===null?"Not recorded":fmt(r.estimatedCost)}</b></span><span><small>Return date</small><b>{r.returnAt?dateText(r.returnAt):"Not set"}</b></span></div></td></tr>}</>)}</tbody></table>{!rows.length&&<div className="reportEmpty">No booking records match these filters.</div>}</div>;
 }
+
+function CommissionReport({rows}:{rows:CommissionRow[]}){const earned=rows.reduce((s,r)=>s+r.amount,0);const paid=rows.reduce((s,r)=>s+r.paid,0);return <section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Driver commission report</h3><p>Booking-level commission, payments and outstanding driver balances.</p></div><span>{rows.length} records</span></div><div className="reportKpis"><article><div><small>Total earned</small><strong>{fmt(earned)}</strong></div></article><article><div><small>Total paid</small><strong>{fmt(paid)}</strong></div></article><article><div><small>Outstanding</small><strong>{fmt(Math.max(0,earned-paid))}</strong></div></article></div><div className="reportTableWrap"><table className="reportTable"><thead><tr><th>COMMISSION REF.</th><th>BOOKING</th><th>CUSTOMER</th><th>DRIVER</th><th>TRIP DATE</th><th>COMMISSION</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><b className="reportRef">{r.reference}</b></td><td>{r.bookingReference}</td><td>{r.customer}</td><td>{r.driver}</td><td>{dateText(r.tripDate)}</td><td>{fmt(r.amount)}</td><td>{fmt(r.paid)}</td><td><b>{fmt(Math.max(0,r.amount-r.paid))}</b></td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status.replace("_"," ")}</span></td></tr>)}</tbody></table></div>{!rows.length&&<div className="reportEmpty">No driver commission has been entered on a booking yet.</div>}</section>;}
