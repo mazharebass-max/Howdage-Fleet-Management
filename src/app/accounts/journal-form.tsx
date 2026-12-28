@@ -9,7 +9,8 @@ export default function JournalForm({ accounts, canPost }: { accounts: AccountOp
   const [success,setSuccess] = useState("");
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
-    const fd = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const fd = new FormData(formElement);
     const lines = Array.from({length:6},(_,i)=>({
       accountId:String(fd.get("account"+i)||""),
       debit:Number(fd.get("debit"+i)||0),
@@ -21,7 +22,7 @@ export default function JournalForm({ accounts, canPost }: { accounts: AccountOp
       const data=await res.json();
       if(!res.ok) throw new Error(data.error||"Journal could not be posted.");
       setSuccess("Journal "+data.reference+" posted successfully.");
-      event.currentTarget.reset();
+      formElement.reset();
       router.refresh();
     } catch(e) { setError(e instanceof Error?e.message:"Unable to post journal."); }
     finally { setBusy(false); }
