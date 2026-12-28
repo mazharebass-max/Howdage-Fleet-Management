@@ -9,16 +9,17 @@ type BookingRow = {
 };
 type CommissionRow = { id:string; reference:string; bookingReference:string; customer:string; driver:string; tripDate:string; amount:number; paid:number; status:string };
 type FleetVehicle = { id:string; registration:string; type:string; capacity:number };
-type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; fleetVehicles: FleetVehicle[]; generatedAt: string };
-type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions" | "dayplan";
+type CashBookRow={id:string;date:string;reference:string;description:string;cashAccountCode:string;cashAccountName:string;debit:number;credit:number;counterAccounts:string};
+type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; fleetVehicles: FleetVehicle[]; cashBookRows:CashBookRow[]; generatedAt: string };
+type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions" | "dayplan" | "cashbook";
 const fmt = (n: number) => "SAR " + n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shortMoney = (n: number) => n >= 1000000 ? "SAR " + (n/1000000).toFixed(1) + "m" : n >= 1000 ? "SAR " + (n/1000).toFixed(1) + "k" : fmt(n);
 const dateText = (s: string) => new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric"}).format(new Date(s));
 const csvCell = (v: unknown) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
 
-export default function ReportCenter({ rows, commissionRows, fleetVehicles, generatedAt }: Props) {
+export default function ReportCenter({ rows, commissionRows, fleetVehicles, cashBookRows, generatedAt }: Props) {
   const [report, setReport] = useState<ReportKey>("overview");
-  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions","dayplan"].includes(value)) setReport(value as ReportKey); }, []);
+  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions","dayplan","cashbook"].includes(value)) setReport(value as ReportKey); }, []);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [vehicle, setVehicle] = useState("all");
@@ -77,7 +78,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, gene
       header=[report.toUpperCase(),"TRIPS","REVENUE","ACTUAL EXPENSE","ESTIMATED EXPENSE","ACTUAL NET"];
       data=arr.map(x=>[x.name,String(x.trips),x.income.toFixed(2),x.actual.toFixed(2),x.estimated.toFixed(2),x.actualCount===x.trips?(x.income-x.actual).toFixed(2):"Incomplete cost data"]);
     } else {
-      if(report==="commissions"){header=["COMMISSION REF","BOOKING","CUSTOMER","DRIVER","TRIP DATE","COMMISSION","PAID","OUTSTANDING","STATUS"];data=commissionRows.map(c=>[c.reference,c.bookingReference,c.customer,c.driver,dateText(c.tripDate),c.amount.toFixed(2),c.paid.toFixed(2),Math.max(0,c.amount-c.paid).toFixed(2),c.status]);}
+      if(report==="cashbook"){header=["DATE","VOUCHER","CASH/BANK ACCOUNT","COUNTER ACCOUNT","DESCRIPTION","RECEIPTS","PAYMENTS"];data=cashBookRows.map(r=>[dateText(r.date),r.reference,r.cashAccountName,r.counterAccounts,r.description,r.debit.toFixed(2),r.credit.toFixed(2)]);}\n      else if(report==="commissions"){header=["COMMISSION REF","BOOKING","CUSTOMER","DRIVER","TRIP DATE","COMMISSION","PAID","OUTSTANDING","STATUS"];data=commissionRows.map(c=>[c.reference,c.bookingReference,c.customer,c.driver,dateText(c.tripDate),c.amount.toFixed(2),c.paid.toFixed(2),Math.max(0,c.amount-c.paid).toFixed(2),c.status]);}
       else {header=["REFERENCE","CUSTOMER","VEHICLE","DRIVER","ORIGIN","DESTINATION","PICKUP DATE","STATUS","PASSENGERS","REVENUE","ACTUAL COST","ESTIMATED COST"];
       data=filtered.map(r=>[r.reference,r.customer,r.vehicle,r.driver,r.origin,r.destination,dateText(r.pickupAt),r.status,String(r.passengers),r.revenue.toFixed(2),r.actualCost?.toFixed(2)??"",r.estimatedCost?.toFixed(2)??""]);}
     }
@@ -92,7 +93,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, gene
     {key:"driver",label:"Driver performance",group:"FLEET REPORTS",icon:"♙"},
     {key:"customer",label:"Customer revenue",group:"COMMERCIAL",icon:"♧"},
     {key:"trips",label:"Trip register",group:"OPERATIONS",icon:"▤"},
-    {key:"commissions",label:"Driver commission",group:"FINANCE",icon:"SAR"},
+    {key:"commissions",label:"Driver commission",group:"FINANCE",icon:"SAR"},\n    {key:"cashbook",label:"Cash Book",group:"FINANCE",icon:"▤"},
   ];
   const activeLabel=nav.find(n=>n.key===report)?.label||"Reports";
   const setRange=(days:number)=>{const end=new Date();const start=new Date();start.setDate(end.getDate()-days);setFrom(start.toISOString().slice(0,10));setTo(end.toISOString().slice(0,10));};
@@ -104,7 +105,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, gene
     </div>
     <div className="reportWorkspace">
       <section className="reportMain">
-        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":report==="dayplan"?"Plan vehicle deployment, identify unassigned trips and reduce idle fleet time.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
+        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":report==="dayplan"?"Plan vehicle deployment, identify unassigned trips and reduce idle fleet time.":report==="cashbook"?"Trace posted cash and bank receipts, payments and running balances.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
         <div className="reportFilterBar">
           <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
           <label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
@@ -120,7 +121,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, gene
           <article><span className="reportKpiIcon amber">↘</span><div><small>Actual trip costs</small><strong>{shortMoney(actual)}</strong><em>{actualCoverage} of {completed.length} costed</em></div></article>
           <article><span className="reportKpiIcon violet">◈</span><div><small>Trip contribution</small><strong>{netKnown?shortMoney(net):"—"}</strong><em>{netKnown?margin.toFixed(1)+"% margin":"Actual cost data incomplete"}</em></div></article>
         </div>
-        {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}
+        {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}\n        {report==="cashbook"&&<CashBookReport rows={cashBookRows}/>}
         {report==="overview"&&<div className="reportAnalysisGrid">
           <section className="reportCard reportChartCard"><div className="reportCardHead"><div><h3>Revenue trend</h3><p>Completed booking revenue by month</p></div><span>Last 8 active months</span></div>
             {monthRows.length?<div className="reportBarChart">{monthRows.map(m=><div className="reportBarColumn" key={m.month}><div className="reportBarValue">{shortMoney(m.income)}</div><div className="reportBarTrack"><i style={{height:(m.income/maxMonth*100)+"%"}}/></div><small>{m.month}</small></div>)}</div>:<div className="reportEmpty">No completed booking data for this selection.</div>}
@@ -151,7 +152,30 @@ function BookingTable({rows,expanded,setExpanded}:{rows:BookingRow[];expanded:st
   return <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>REFERENCE</th><th>CUSTOMER</th><th>VEHICLE / DRIVER</th><th>ROUTE</th><th>PICKUP</th><th>REVENUE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><><tr key={r.id} className="reportClickableRow" onClick={()=>setExpanded(expanded===r.id?null:r.id)}><td><b className="reportRef">{r.reference}</b></td><td>{r.customer}</td><td>{r.vehicle}<small className="reportCellSub">{r.driver}</small></td><td>{r.origin} → {r.destination}</td><td>{dateText(r.pickupAt)}</td><td>{fmt(r.revenue)}</td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status}</span></td></tr>{expanded===r.id&&<tr key={r.id+"-detail"}><td colSpan={7}><div className="reportTripDetail"><span><small>Booking reference</small><b>{r.reference}</b></span><span><small>Passengers</small><b>{r.passengers}</b></span><span><small>Actual cost</small><b>{r.actualCost===null?"Not recorded":fmt(r.actualCost)}</b></span><span><small>Estimated cost</small><b>{r.estimatedCost===null?"Not recorded":fmt(r.estimatedCost)}</b></span><span><small>Return date</small><b>{r.returnAt?dateText(r.returnAt):"Not set"}</b></span></div></td></tr>}</>)}</tbody></table>{!rows.length&&<div className="reportEmpty">No booking records match these filters.</div>}</div>;
 }
 
-function CommissionReport({rows}:{rows:CommissionRow[]}){const earned=rows.reduce((s,r)=>s+r.amount,0);const paid=rows.reduce((s,r)=>s+r.paid,0);return <section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Driver commission report</h3><p>Booking-level commission, payments and outstanding driver balances.</p></div><span>{rows.length} records</span></div><div className="reportKpis"><article><div><small>Total earned</small><strong>{fmt(earned)}</strong></div></article><article><div><small>Total paid</small><strong>{fmt(paid)}</strong></div></article><article><div><small>Outstanding</small><strong>{fmt(Math.max(0,earned-paid))}</strong></div></article></div><div className="reportTableWrap"><table className="reportTable"><thead><tr><th>COMMISSION REF.</th><th>BOOKING</th><th>CUSTOMER</th><th>DRIVER</th><th>TRIP DATE</th><th>COMMISSION</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><b className="reportRef">{r.reference}</b></td><td>{r.bookingReference}</td><td>{r.customer}</td><td>{r.driver}</td><td>{dateText(r.tripDate)}</td><td>{fmt(r.amount)}</td><td>{fmt(r.paid)}</td><td><b>{fmt(Math.max(0,r.amount-r.paid))}</b></td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status.replace("_"," ")}</span></td></tr>)}</tbody></table></div>{!rows.length&&<div className="reportEmpty">No driver commission has been entered on a booking yet.</div>}</section>;}
+
+function CashBookReport({rows}:{rows:CashBookRow[]}){
+ const [account,setAccount]=useState("ALL");const [from,setFrom]=useState("");const [to,setTo]=useState("");
+ const scoped=rows.filter(r=>(account==="ALL"||r.cashAccountCode===account));
+ const before=scoped.filter(r=>from&&r.date.slice(0,10)<from);
+ const opening=before.reduce((s,r)=>s+r.debit-r.credit,0);
+ const period=scoped.filter(r=>(!from||r.date.slice(0,10)>=from)&&(!to||r.date.slice(0,10)<=to));
+ let running=opening;const data=period.map(r=>{running+=r.debit-r.credit;return {...r,balance:running};});
+ const receipts=period.reduce((s,r)=>s+r.debit,0),payments=period.reduce((s,r)=>s+r.credit,0),closing=opening+receipts-payments;
+ const money=(n:number)=>"SAR "+n.toLocaleString("en-SA",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const exportCsv=()=>{const header=["Date","Voucher","Cash/Bank account","Counter account","Description","Receipt","Payment","Running balance"];const body=data.map(r=>[dateText(r.date),r.reference,r.cashAccountName,r.counterAccounts,r.description,r.debit.toFixed(2),r.credit.toFixed(2),r.balance.toFixed(2)]);const csv=[header,...body].map(row=>row.map(csvCell).join(",")).join("\\r\\n");const url=URL.createObjectURL(new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="howdage-cash-book.csv";a.click();URL.revokeObjectURL(url);};
+ return <div className="reportAnalysisGrid">
+  <section className="reportCard reportWideCard"><div className="reportCardHead"><div><h3>Cash and bank position</h3><p>Balances are calculated from posted general-ledger entries only. Draft journals are excluded.</p></div><button onClick={exportCsv}>Export Cash Book</button></div>
+   <div className="reportFilterBar"><label>Ledger<select value={account} onChange={e=>setAccount(e.target.value)}><option value="ALL">Cash + Bank</option><option value="1000">Cash on hand</option><option value="1010">Bank accounts</option></select></label><label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button className="reportReset" onClick={()=>{setAccount("ALL");setFrom("");setTo("");}}>Reset</button></div>
+   <div className="reportKpis"><article><div><small>Opening balance</small><strong>{money(opening)}</strong><em>Before selected period</em></div></article><article><div><small>Total receipts</small><strong>{money(receipts)}</strong><em>Debit to cash / bank</em></div></article><article><div><small>Total payments</small><strong>{money(payments)}</strong><em>Credit to cash / bank</em></div></article><article><div><small>Closing cash position</small><strong>{money(closing)}</strong><em>Opening + receipts − payments</em></div></article></div>
+  </section>
+  <section className="reportCard reportWideCard"><div className="reportCardHead"><div><h3>Cash Book transactions</h3><p>Chronological ledger movement with a running balance.</p></div><span>{data.length} transactions</span></div>
+   <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>DATE</th><th>VOUCHER / JOURNAL</th><th>CASH / BANK</th><th>COUNTER ACCOUNT</th><th>NARRATION</th><th>RECEIPTS</th><th>PAYMENTS</th><th>RUNNING BALANCE</th></tr></thead><tbody><tr><td colSpan={7}><b>Opening balance</b></td><td><b>{money(opening)}</b></td></tr>{data.map(r=><tr key={r.id}><td>{dateText(r.date)}</td><td><b className="reportRef">{r.reference}</b></td><td>{r.cashAccountName}</td><td>{r.counterAccounts||"—"}</td><td>{r.description}</td><td>{r.debit?money(r.debit):"—"}</td><td>{r.credit?money(r.credit):"—"}</td><td><b>{money(r.balance)}</b></td></tr>)}</tbody><tfoot><tr><th colSpan={5}>CLOSING POSITION</th><th>{money(receipts)}</th><th>{money(payments)}</th><th>{money(closing)}</th></tr></tfoot></table></div>
+   {!data.length&&<div className="reportEmpty">No posted cash or bank transactions exist for the selected ledger and period. Opening balance is based on prior posted entries.</div>}
+  </section>
+  <div className="reportFootnote"><span>ⓘ</span><p><b>Reconciliation note:</b> The Cash Book reflects only transactions posted to ledger codes 1000 (Cash on hand) and 1010 (Bank accounts). Enter opening balances and all receipts, transfers, deposits and payments through balanced journals or the relevant voucher workflows. Reconcile bank balances to the bank statement before treating them as confirmed available funds.</p></div>
+ </div>;
+}
+\nfunction CommissionReport({rows}:{rows:CommissionRow[]}){const earned=rows.reduce((s,r)=>s+r.amount,0);const paid=rows.reduce((s,r)=>s+r.paid,0);return <section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Driver commission report</h3><p>Booking-level commission, payments and outstanding driver balances.</p></div><span>{rows.length} records</span></div><div className="reportKpis"><article><div><small>Total earned</small><strong>{fmt(earned)}</strong></div></article><article><div><small>Total paid</small><strong>{fmt(paid)}</strong></div></article><article><div><small>Outstanding</small><strong>{fmt(Math.max(0,earned-paid))}</strong></div></article></div><div className="reportTableWrap"><table className="reportTable"><thead><tr><th>COMMISSION REF.</th><th>BOOKING</th><th>CUSTOMER</th><th>DRIVER</th><th>TRIP DATE</th><th>COMMISSION</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><b className="reportRef">{r.reference}</b></td><td>{r.bookingReference}</td><td>{r.customer}</td><td>{r.driver}</td><td>{dateText(r.tripDate)}</td><td>{fmt(r.amount)}</td><td>{fmt(r.paid)}</td><td><b>{fmt(Math.max(0,r.amount-r.paid))}</b></td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status.replace("_"," ")}</span></td></tr>)}</tbody></table></div>{!rows.length&&<div className="reportEmpty">No driver commission has been entered on a booking yet.</div>}</section>;}
 
 
 const cityKey=(value:string)=>{const x=value.toLowerCase().replace(/[^a-z]/g,"");if(["jeddah","jed","kaia","jeddahairport","kingabdulazizinternationalairport"].includes(x))return "jeddah";if(["makkah","mecca","mka"].includes(x))return "makkah";if(["madinah","madina","medina","med"].includes(x))return "madinah";return x;};
