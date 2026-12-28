@@ -9,7 +9,8 @@ export default function ReceiptVoucherForm({accounts,customers,canPost}:{account
  const [customerId,setCustomerId]=useState("");const [invoiceId,setInvoiceId]=useState("");const [invoices,setInvoices]=useState<InvoiceOption[]>([]);const [description,setDescription]=useState("");
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [success,setSuccess]=useState("");
  const cashBank=accounts.filter(a=>method==="CASH"?a.code==="1000":a.code==="1010");const credits=accounts.filter(a=>["ASSET","LIABILITY","REVENUE"].includes(a.type)&&a.code!=="1000"&&a.code!=="1010");
- const selectedCustomer=customers.find(c=>c.id===customerId);const selectedInvoice=invoices.find(i=>i.id===invoiceId);\n const invoiceNarration=selectedInvoice?"Cash Received against Invoice No. "+selectedInvoice.invoiceNumber:"";
+ const selectedCustomer=customers.find(c=>c.id===customerId);const selectedInvoice=invoices.find(i=>i.id===invoiceId);
+ const invoiceNarration=selectedInvoice?"Cash Received against Invoice No. "+selectedInvoice.invoiceNumber:"";
  useEffect(()=>{let live=true;setInvoiceId("");setInvoices([]);if(customerId){fetch("/api/accounts/receipt-vouchers?customerId="+encodeURIComponent(customerId)).then(r=>r.json()).then(d=>{if(live)setInvoices(d.invoices||[]);}).catch(()=>{if(live)setInvoices([]);});}return()=>{live=false;};},[customerId]);
  const defaultCredit=kind==="CUSTOMER_PAYMENT"?"1100":kind==="ADVANCE"?"2300":"4100";
  async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setSuccess("");const form=e.currentTarget,fd=new FormData(form);
