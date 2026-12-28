@@ -794,3 +794,15 @@ body{font-family:Calibri,"Segoe UI",Arial,sans-serif}
 @media(max-width:1100px){.sidebar.fresaSidebar{width:226px;flex-basis:226px}.dashboardContent{padding:26px 24px}.fresaTopbar{padding:0 24px}.dashboardContent .lowerGrid{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr)}}
 @media(max-width:800px){.fresaTopbar{padding:0 18px}.fresaTopbar .topUser{display:none}.dashboardContent .lowerGrid{grid-template-columns:1fr}.dashboardContent .statGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.sidebar.fresaSidebar{width:68px;flex-basis:68px;padding:18px 8px}.fresaSidebar .brandLink{justify-content:center;padding:0 0 18px}.fresaSidebar .brandText,.fresaSidebar .navTitle,.fresaSidebar .navItem span,.fresaSidebar .reportSidebarSubnav,.fresaSidebar .userInfo,.fresaSidebar .logoutBtn{display:none}.fresaSidebar .navItem{justify-content:center;padding:0}.fresaSidebar .navSvg{width:18px;height:18px}.fresaSidebar .sideBottom{justify-content:center;flex-direction:column;padding-top:12px}.fresaTopbar{height:auto;min-height:60px;padding:10px 13px}.fresaCompany b{font-size:9px}.fresaCompany small{font-size:8px}.dashboardContent{padding:22px 14px}.dashboardContent .welcomeRow{align-items:flex-start;flex-direction:column;gap:14px}.dashboardContent .welcomeRow h1{font-size:23px}.dashboardContent .statGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashboardContent .statCard{min-height:108px;padding:13px}.dashboardContent .fleetLivePanel,.dashboardContent .lowerGrid>.panel{padding:14px}.dashboardContent .fleetStatusStrip{justify-content:flex-start}.dashboardContent .lowerGrid{gap:12px}}
+
+
+/* Sales invoice conversion */
+.invoiceActionWrap{display:flex;flex-direction:column;gap:5px;min-width:145px}
+.invoiceConvertBtn{white-space:nowrap;font-size:12px;padding:8px 10px}
+.invoiceModalBackdrop{position:fixed;inset:0;z-index:1200;background:rgba(24,39,31,.42);display:flex;align-items:center;justify-content:center;padding:20px}
+.invoiceModal{width:min(520px,100%);background:#fff;border:1px solid #dce5dd;border-radius:14px;box-shadow:0 22px 70px rgba(20,35,26,.22);padding:24px;display:flex;flex-direction:column;gap:16px}
+.invoiceModal .panelHead{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2px}
+.invoiceModal .panelHead h2{margin:0 0 5px}
+.invoiceModal .panelHead p{margin:0;color:#718078;font-size:13px}
+.modalClose{border:0;background:#f0f4f0;color:#536b5d;border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer}
+.invoiceVatNote{background:#f3f6f3;border:1px solid #dfe8e1;color:#536b5d;padding:11px 13px;border-radius:8px;font-size:12px;line-height:1.5}
