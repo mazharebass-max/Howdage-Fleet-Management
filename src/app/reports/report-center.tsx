@@ -93,7 +93,8 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
     {key:"driver",label:"Driver performance",group:"FLEET REPORTS",icon:"♙"},
     {key:"customer",label:"Customer revenue",group:"COMMERCIAL",icon:"♧"},
     {key:"trips",label:"Trip register",group:"OPERATIONS",icon:"▤"},
-    {key:"commissions",label:"Driver commission",group:"FINANCE",icon:"SAR"},\n    {key:"cashbook",label:"Cash Book",group:"FINANCE",icon:"▤"},
+    {key:"commissions",label:"Driver commission",group:"FINANCE",icon:"SAR"},
+    {key:"cashbook",label:"Cash Book",group:"FINANCE",icon:"▤"},
   ];
   const activeLabel=nav.find(n=>n.key===report)?.label||"Reports";
   const setRange=(days:number)=>{const end=new Date();const start=new Date();start.setDate(end.getDate()-days);setFrom(start.toISOString().slice(0,10));setTo(end.toISOString().slice(0,10));};
@@ -121,7 +122,8 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
           <article><span className="reportKpiIcon amber">↘</span><div><small>Actual trip costs</small><strong>{shortMoney(actual)}</strong><em>{actualCoverage} of {completed.length} costed</em></div></article>
           <article><span className="reportKpiIcon violet">◈</span><div><small>Trip contribution</small><strong>{netKnown?shortMoney(net):"—"}</strong><em>{netKnown?margin.toFixed(1)+"% margin":"Actual cost data incomplete"}</em></div></article>
         </div>
-        {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}\n        {report==="cashbook"&&<CashBookReport rows={cashBookRows}/>}
+        {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}
+        {report==="cashbook"&&<CashBookReport rows={cashBookRows}/>}
         {report==="overview"&&<div className="reportAnalysisGrid">
           <section className="reportCard reportChartCard"><div className="reportCardHead"><div><h3>Revenue trend</h3><p>Completed booking revenue by month</p></div><span>Last 8 active months</span></div>
             {monthRows.length?<div className="reportBarChart">{monthRows.map(m=><div className="reportBarColumn" key={m.month}><div className="reportBarValue">{shortMoney(m.income)}</div><div className="reportBarTrack"><i style={{height:(m.income/maxMonth*100)+"%"}}/></div><small>{m.month}</small></div>)}</div>:<div className="reportEmpty">No completed booking data for this selection.</div>}
