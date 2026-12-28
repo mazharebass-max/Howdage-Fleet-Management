@@ -42,7 +42,7 @@ const reportItems=[
   {label:"Driver performance",href:"/reports?view=driver"},
   {label:"Customer revenue",href:"/reports?view=customer"},
   {label:"Trip register report",href:"/reports?view=trips"},
-  {label:"Driver commission",href:"/reports?view=commissions"}
+  {label:"Driver commission",href:"/reports?view=commissions"},\n  {label:"Cash Book",href:"/reports?view=cashbook"}
 ];
 
 export default function AppSidebar({active,email,role}:Props){
