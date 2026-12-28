@@ -97,11 +97,9 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
       <div className="reportActions"><span className="reportRefresh">● Live database data</span><button className="reportActionBtn secondary" onClick={()=>window.print()}>⇩　Print</button><button className="reportActionBtn" onClick={exportRows}>↓　Export CSV</button></div>
     </div>
     <div className="reportWorkspace">
-      <aside className="reportRail">
-        <div className="reportRailTitle">REPORT LIBRARY</div>
-        {["DASHBOARDS","FLEET REPORTS","COMMERCIAL","OPERATIONS"].map(group=><div className="reportNavGroup" key={group}><div className="reportNavGroupTitle">{group}</div>{nav.filter(n=>n.group===group).map(n=><button key={n.key} className={"reportNavButton "+(report===n.key?"selected":"")} onClick={()=>{setReport(n.key);setExpanded(null);}}><span className="reportNavIcon">{n.icon}</span>{n.label}{report===n.key&&<span className="reportNavCurrent">›</span>}</button>)}</div>)}
-        <div className="reportRailFoot"><b>Report data</b><span>Booking records · SAR</span><span>Updated {new Date(generatedAt).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
-      </aside>
+      <nav className="reportRail" aria-label="Reports">
+        {nav.map(n=><button key={n.key} type="button" className={"reportNavButton "+(report===n.key?"selected":"")} onClick={()=>{setReport(n.key);setExpanded(null);}}><span className="reportNavIcon">{n.icon}</span>{n.label}</button>)}
+      </nav>
       <section className="reportMain">
         <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
         <div className="reportFilterBar">
