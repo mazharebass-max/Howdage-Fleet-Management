@@ -410,3 +410,16 @@ button.reportCardHead>button{
   .reportViewHead{display:block}
   .reportPeriodTag{display:inline-block;margin-top:8px}
 }
+
+
+/* Reports: retain the application sidebar as the only primary navigation.
+   Report choices are a compact horizontal sub-navigation within the page. */
+.reportWorkspace{display:block!important;width:100%;min-width:0}
+.reportRail{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0 0 18px!important;padding:10px 12px!important;background:#fff!important;border:1px solid #e1e8ef!important;border-radius:8px!important;box-shadow:none!important;overflow:visible!important}
+.reportRailTitle,.reportNavGroupTitle,.reportRailFoot{display:none!important}
+.reportNavGroup{display:contents!important}
+button.reportNavButton{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;flex:0 0 auto!important;width:auto!important;min-height:36px!important;padding:8px 12px!important;border:1px solid #e0e7ef!important;border-radius:5px!important;background:#fff!important;color:#526b82!important;box-shadow:none!important;font:600 13px Calibri,"Segoe UI",Arial,sans-serif!important;white-space:nowrap!important}
+button.reportNavButton:hover{background:#f3f7fb!important;border-color:#cbdceb!important;color:#1769aa!important}
+button.reportNavButton.selected{background:#eaf3fb!important;border-color:#b9d5eb!important;color:#1769aa!important;box-shadow:inset 0 -2px #247bbd!important}
+.reportMain{width:100%!important;min-width:0!important;overflow:visible!important}
+@media(max-width:900px){.reportRail{overflow-x:auto!important;flex-wrap:nowrap!important}.reportMain{overflow-x:auto!important}}
