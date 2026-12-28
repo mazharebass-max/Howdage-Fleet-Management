@@ -132,8 +132,9 @@ export default function ReportCenter({ rows, commissionRows, generatedAt }: Prop
         {report==="driver"&&<ReportAggregate rows={driverRows} label="Driver" expanded={expanded} setExpanded={setExpanded} />}
         {report==="customer"&&<ReportAggregate rows={customerRows} label="Customer" expanded={expanded} setExpanded={setExpanded} />}
         {report==="commissions"&&<CommissionReport rows={commissionRows}/ >}
+        {report==="commissions"&&<CommissionReport rows={commissionRows}/>}
         {report==="trips"&&<section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Booking / trip register</h3><p>Transaction-level listing. Select a row to inspect its details.</p></div><span>{filtered.length} records</span></div><div className="reportSearch"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search reference, customer, vehicle, driver or route…"/></div><BookingTable rows={filtered} expanded={expanded} setExpanded={setExpanded}/></section>}
-        <div className="reportFootnote"><span>ⓘ</span><p><b>Data definitions:</b> Revenue comes from booking revenue. Actual and estimated costs are shown separately. Trip contribution is only calculated when every completed trip in the selection has an actual cost. General ledger expenses, fuel-card transactions, maintenance bills and driver commissions are not yet allocated to trips; they are not included in these figures.</p></div>
+        <div className="reportFootnote"><span>ⓘ</span><p><b>Data definitions:</b> Revenue comes from booking revenue. Actual and estimated costs are shown separately. Trip contribution is only calculated when every completed trip in the selection has an actual cost. General ledger expenses, fuel-card transactions and maintenance bills are not yet allocated to trips; driver commissions are shown separately in the Driver commission report.</p></div>
       </section>
     </div>
   </div>;
