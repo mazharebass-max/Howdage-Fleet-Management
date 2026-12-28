@@ -41,7 +41,7 @@ const reportItems=[
   {label:"Vehicle profitability",href:"/reports?view=vehicle"},
   {label:"Driver performance",href:"/reports?view=driver"},
   {label:"Customer revenue",href:"/reports?view=customer"},
-  {label:"Trip register",href:"/reports?view=trips"},
+  {label:"Trip register report",href:"/reports?view=trips"},
   {label:"Driver commission",href:"/reports?view=commissions"}
 ];
 
