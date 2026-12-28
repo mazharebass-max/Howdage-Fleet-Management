@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 const schema=z.object({
  saleType:z.enum(["CASH","CREDIT"]),
  vatTreatment:z.enum(["STANDARD","ZERO_RATED","EXEMPT","OUT_OF_SCOPE"]),
- paymentAccountId:z.string().optional()
+ paymentAccountId:z.string().optional(),
+ customerId:z.string().optional()
 });
 export async function POST(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  const session=await getSession(); if(!session)return NextResponse.json({error:"Please sign in again."},{status:401});
@@ -23,6 +24,13 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   const subtotal=Number(booking.revenue||0);
   if(!Number.isFinite(subtotal)||subtotal<=0)return NextResponse.json({error:"Enter a customer charge greater than zero in the booking before invoicing."},{status:400});
   let cashBank=null;
+  let invoiceCustomer=booking.customer;
+  if(d.saleType==="CREDIT"){
+   if(!d.customerId)return NextResponse.json({error:"Select the customer to assign this credit sale."},{status:400});
+   const selectedCustomer=await prisma.customer.findFirst({where:{id:d.customerId,active:true}});
+   if(!selectedCustomer)return NextResponse.json({error:"Select a valid active credit customer."},{status:400});
+   invoiceCustomer=selectedCustomer;
+  }
   if(d.saleType==="CASH"){
    if(!d.paymentAccountId)return NextResponse.json({error:"Select the cash or bank account for a cash sale."},{status:400});
    cashBank=await prisma.account.findFirst({where:{id:d.paymentAccountId,active:true}});
@@ -43,7 +51,7 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
    const journalReference="SINV-"+datePart+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
    const debitAccount=d.saleType==="CASH"?cashBank!:ar;
    const journal=await tx.journalEntry.create({data:{
-    reference:journalReference,entryDate:invoiceDate,description:"Sales invoice "+invoiceNumber+" · Booking "+booking.reference,
+    reference:journalReference,entryDate:invoiceDate,description:"Sales invoice "+invoiceNumber+" · Customer "+invoiceCustomer.name+" · Booking "+booking.reference,
     status:"POSTED",totalDebit:new Prisma.Decimal(total),totalCredit:new Prisma.Decimal(total),createdById:session.id,postedById:session.id,postedAt:invoiceDate,
     lines:{create:[
      {accountId:debitAccount.id,debit:new Prisma.Decimal(total),credit:0,description:d.saleType==="CASH"?"Cash sale "+invoiceNumber:"Customer receivable "+invoiceNumber},
@@ -52,12 +60,12 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
     ]}
    }});
    const invoice=await tx.salesInvoice.create({data:{
-    invoiceNumber,bookingId:booking.id,customerId:booking.customerId,invoiceDate,saleType:d.saleType,vatTreatment:d.vatTreatment,
+    invoiceNumber,bookingId:booking.id,customerId:invoiceCustomer.id,invoiceDate,saleType:d.saleType,vatTreatment:d.vatTreatment,
     vatRate:new Prisma.Decimal(rate),subtotal:new Prisma.Decimal(subtotal),vatAmount:new Prisma.Decimal(vat),total:new Prisma.Decimal(total),
     paidAmount:new Prisma.Decimal(d.saleType==="CASH"?total:0),status:d.saleType==="CASH"?"PAID":"UNPAID",
     journalEntryId:journal.id,description:"Transport service: "+booking.origin+" to "+booking.destination
    }});
-   await tx.auditLog.create({data:{userId:session.id,action:"CREATE",entity:"SalesInvoice",entityId:invoice.id,details:{invoiceNumber,bookingReference:booking.reference,saleType:d.saleType,vatTreatment:d.vatTreatment,vatRate:rate,subtotal,vatAmount:vat,total}}});
+   await tx.auditLog.create({data:{userId:session.id,action:"CREATE",entity:"SalesInvoice",entityId:invoice.id,details:{invoiceNumber,bookingReference:booking.reference,customer:invoiceCustomer.name,saleType:d.saleType,vatTreatment:d.vatTreatment,vatRate:rate,subtotal,vatAmount:vat,total}}});
    return invoice;
   });
   return NextResponse.json({ok:true,invoice:{id:result.id,invoiceNumber:result.invoiceNumber,total:Number(result.total),status:result.status}},{status:201});
