@@ -13,7 +13,7 @@ export default function ReceiptVoucherForm({accounts,canPost}:{accounts:AccountO
  <label className="field">Received from / party<input name="party" required maxLength={120} placeholder="Customer or payer"/></label>
  <label className="field">Bank / cash A/C<select name="cashBankAccountId" required>{cashBank.map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select></label>
  <label className="field">Receipt type<select value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="CUSTOMER_PAYMENT">Against customer balance</option><option value="ADVANCE">Customer advance</option><option value="OTHER">Other receipt</option></select></label>
- <label className="field">Credit account<select name="creditAccountId" required defaultValue="1100">{credits.map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select></label>
+ <label className="field">Credit account<select name="creditAccountId" required value={kind==="CUSTOMER_PAYMENT"?"1100":kind==="ADVANCE"?"2300":"4100"}>{credits.map(a=><option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select></label>
  <label className="field">Amount received (SAR)<input name="amount" type="number" min="0.01" max="9999999999" step="0.01" required placeholder="0.00"/></label>
  <label className="field">Receipt / bank reference<input name="receiptReference" maxLength={100} placeholder="Transfer or cheque reference"/></label>
  <label className="field">Narration<input name="description" required minLength={3} maxLength={240} placeholder="Purpose / invoice reference"/></label>
