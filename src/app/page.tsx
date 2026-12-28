@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import AppSidebar from "./app-sidebar";
 import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -56,12 +57,7 @@ export default async function Home() {
   ];
   const money = (value: unknown) => value == null ? "—" : `SAR ${Number(value).toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return <div className="appShell">
-    <aside className="sidebar">
-      <Link className="brandLink" href="/"><span className="brandMark">H</span><span><b>Howdage</b><small>FLEET MANAGEMENT</small></span></Link>
-      <div className="sideDivider" />
-      {navGroups.map(group => <div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item => <Link key={item.label} href={item.href} className={item.active ? "navItem active" : "navItem"}><span className="navIcon">{item.icon}</span>{item.label}</Link>)}</div>)}
-      <div className="sideBottom"><div className="userAvatar">{session.email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{session.email}</b><small>{session.role.replace("_", " ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out" title="Sign out">↪</button></form></div>
-    </aside>
+    <AppSidebar active="dashboard" email={session.email} role={session.role}/>
     <main className="mainArea">
       <header className="topbar"><div><span className="crumb">Workspace</span><span className="crumbSep">/</span><b>Dashboard</b></div><div className="topRight"><span className="liveDot"/> Live fleet <span className="topDivider"/> <DashboardAutoRefresh /> <span className="topDivider"/> <span className="dateLabel">{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date())}</span></div></header>
       <div className="dashboardContent">
