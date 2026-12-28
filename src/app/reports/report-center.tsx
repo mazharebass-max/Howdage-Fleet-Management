@@ -8,16 +8,17 @@ type BookingRow = {
   status: string; passengers: number; revenue: number; actualCost: number | null; estimatedCost: number | null;
 };
 type CommissionRow = { id:string; reference:string; bookingReference:string; customer:string; driver:string; tripDate:string; amount:number; paid:number; status:string };
-type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; generatedAt: string };
-type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions";
+type FleetVehicle = { id:string; registration:string; type:string; capacity:number };
+type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; fleetVehicles: FleetVehicle[]; generatedAt: string };
+type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions" | "dayplan";
 const fmt = (n: number) => "SAR " + n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shortMoney = (n: number) => n >= 1000000 ? "SAR " + (n/1000000).toFixed(1) + "m" : n >= 1000 ? "SAR " + (n/1000).toFixed(1) + "k" : fmt(n);
 const dateText = (s: string) => new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric"}).format(new Date(s));
 const csvCell = (v: unknown) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
 
-export default function ReportCenter({ rows, commissionRows, generatedAt }: Props) {
+export default function ReportCenter({ rows, commissionRows, fleetVehicles, generatedAt }: Props) {
   const [report, setReport] = useState<ReportKey>("overview");
-  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions"].includes(value)) setReport(value as ReportKey); }, []);
+  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions","dayplan"].includes(value)) setReport(value as ReportKey); }, []);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [vehicle, setVehicle] = useState("all");
@@ -86,6 +87,7 @@ export default function ReportCenter({ rows, commissionRows, generatedAt }: Prop
   };
   const nav: {key:ReportKey;label:string;group:string;icon:string}[]=[
     {key:"overview",label:"Management overview",group:"DASHBOARDS",icon:"▦"},
+    {key:"dayplan",label:"Fleet day plan",group:"DASHBOARDS",icon:"▣"},
     {key:"vehicle",label:"Vehicle profitability",group:"FLEET REPORTS",icon:"▣"},
     {key:"driver",label:"Driver performance",group:"FLEET REPORTS",icon:"♙"},
     {key:"customer",label:"Customer revenue",group:"COMMERCIAL",icon:"♧"},
@@ -102,7 +104,7 @@ export default function ReportCenter({ rows, commissionRows, generatedAt }: Prop
     </div>
     <div className="reportWorkspace">
       <section className="reportMain">
-        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
+        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":report==="dayplan"?"Plan vehicle deployment, identify unassigned trips and reduce idle fleet time.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
         <div className="reportFilterBar">
           <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
           <label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
@@ -118,6 +120,7 @@ export default function ReportCenter({ rows, commissionRows, generatedAt }: Prop
           <article><span className="reportKpiIcon amber">↘</span><div><small>Actual trip costs</small><strong>{shortMoney(actual)}</strong><em>{actualCoverage} of {completed.length} costed</em></div></article>
           <article><span className="reportKpiIcon violet">◈</span><div><small>Trip contribution</small><strong>{netKnown?shortMoney(net):"—"}</strong><em>{netKnown?margin.toFixed(1)+"% margin":"Actual cost data incomplete"}</em></div></article>
         </div>
+        {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}
         {report==="overview"&&<div className="reportAnalysisGrid">
           <section className="reportCard reportChartCard"><div className="reportCardHead"><div><h3>Revenue trend</h3><p>Completed booking revenue by month</p></div><span>Last 8 active months</span></div>
             {monthRows.length?<div className="reportBarChart">{monthRows.map(m=><div className="reportBarColumn" key={m.month}><div className="reportBarValue">{shortMoney(m.income)}</div><div className="reportBarTrack"><i style={{height:(m.income/maxMonth*100)+"%"}}/></div><small>{m.month}</small></div>)}</div>:<div className="reportEmpty">No completed booking data for this selection.</div>}
@@ -149,3 +152,69 @@ function BookingTable({rows,expanded,setExpanded}:{rows:BookingRow[];expanded:st
 }
 
 function CommissionReport({rows}:{rows:CommissionRow[]}){const earned=rows.reduce((s,r)=>s+r.amount,0);const paid=rows.reduce((s,r)=>s+r.paid,0);return <section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Driver commission report</h3><p>Booking-level commission, payments and outstanding driver balances.</p></div><span>{rows.length} records</span></div><div className="reportKpis"><article><div><small>Total earned</small><strong>{fmt(earned)}</strong></div></article><article><div><small>Total paid</small><strong>{fmt(paid)}</strong></div></article><article><div><small>Outstanding</small><strong>{fmt(Math.max(0,earned-paid))}</strong></div></article></div><div className="reportTableWrap"><table className="reportTable"><thead><tr><th>COMMISSION REF.</th><th>BOOKING</th><th>CUSTOMER</th><th>DRIVER</th><th>TRIP DATE</th><th>COMMISSION</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><b className="reportRef">{r.reference}</b></td><td>{r.bookingReference}</td><td>{r.customer}</td><td>{r.driver}</td><td>{dateText(r.tripDate)}</td><td>{fmt(r.amount)}</td><td>{fmt(r.paid)}</td><td><b>{fmt(Math.max(0,r.amount-r.paid))}</b></td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status.replace("_"," ")}</span></td></tr>)}</tbody></table></div>{!rows.length&&<div className="reportEmpty">No driver commission has been entered on a booking yet.</div>}</section>;}
+
+
+function FleetDayPlan({rows,fleetVehicles}:{rows:BookingRow[];fleetVehicles:FleetVehicle[]}){
+  const [day,setDay]=useState("");
+  useEffect(()=>{const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);setDay(local);},[]);
+  const plan=useMemo(()=>{
+    if(!day)return null;
+    const start=new Date(day+"T00:00:00");
+    const end=new Date(start.getTime()+24*60*60*1000);
+    const interval=(r:BookingRow)=>({start:new Date(r.pickupAt),end:r.returnAt?new Date(r.returnAt):new Date(new Date(r.pickupAt).getTime()+60*60*1000)});
+    const overlaps=(a:{start:Date;end:Date},b:{start:Date;end:Date})=>a.start<b.end&&a.end>b.start;
+    const dayRows=rows.filter(r=>r.status!=="CANCELLED"&&overlaps(interval(r),{start,end})).sort((a,b)=>a.pickupAt.localeCompare(b.pickupAt));
+    const assigned=dayRows.filter(r=>r.vehicle!=="Not assigned");
+    const unassigned=dayRows.filter(r=>r.vehicle==="Not assigned");
+    const vehicleRows=fleetVehicles.map(v=>{
+      const trips=assigned.filter(r=>r.vehicle===v.registration).sort((a,b)=>a.pickupAt.localeCompare(b.pickupAt));
+      return {vehicle:v,trips,revenue:trips.reduce((s,r)=>s+r.revenue,0)};
+    });
+    const reserved=new Map<string,{start:Date;end:Date}[]>();
+    const recommendations=unassigned.map(booking=>{
+      const slot=interval(booking);
+      const candidates=fleetVehicles.filter(v=>v.capacity>=booking.passengers).filter(v=>{
+        const existing=rows.filter(r=>r.vehicle===v.registration&&r.status!=="CANCELLED").map(interval);
+        const proposed=reserved.get(v.id)||[];
+        return !existing.some(x=>overlaps(x,slot))&&!proposed.some(x=>overlaps(x,slot));
+      }).sort((a,b)=>a.capacity-b.capacity);
+      const selected=candidates[0];
+      if(selected)reserved.set(selected.id,[...(reserved.get(selected.id)||[]),slot]);
+      return {booking,candidates,selected};
+    });
+    const idle=vehicleRows.filter(x=>x.trips.length===0);
+    const revenueAtRisk=unassigned.reduce((s,r)=>s+r.revenue,0);
+    const scheduledVehicleCount=vehicleRows.filter(x=>x.trips.length>0).length;
+    return {dayRows,assigned,unassigned,vehicleRows,idle,recommendations,revenueAtRisk,scheduledVehicleCount};
+  },[rows,fleetVehicles,day]);
+  const time=(s:string)=>new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(s));
+  const exportPlan=()=>{
+    if(!plan)return;
+    const data=[["Vehicle","Type","Capacity","Trips","Planned revenue","Schedule"],...plan.vehicleRows.map(v=>[v.vehicle.registration,v.vehicle.type,String(v.vehicle.capacity),String(v.trips.length),v.revenue.toFixed(2),v.trips.map(t=>time(t.pickupAt)+" "+t.origin+" to "+t.destination).join(" | ")])];
+    const csv=data.map(row=>row.map(csvCell).join(",")).join("\r\n");
+    const url=URL.createObjectURL(new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="howdage-fleet-day-plan-"+day+".csv";a.click();URL.revokeObjectURL(url);
+  };
+  if(!plan)return <section className="reportCard"><div className="reportEmpty">Preparing daily fleet plan…</div></section>;
+  return <div className="reportAnalysisGrid">
+    <section className="reportCard reportWideCard">
+      <div className="reportCardHead"><div><h3>Daily dispatch planning</h3><p>Review fleet demand, vehicle availability and suggested allocations for the selected day.</p></div><div style={{display:"flex",gap:8,alignItems:"center"}}><label style={{fontSize:12,fontWeight:600}}>Plan date <input type="date" value={day} onChange={e=>setDay(e.target.value)} style={{marginLeft:8,padding:8,border:"1px solid #d7e0ea",borderRadius:6}}/></label><button onClick={exportPlan}>Export day plan</button></div></div>
+      <div className="reportKpis">
+        <article><div><small>Active vehicles</small><strong>{fleetVehicles.length}</strong><em>Available fleet master</em></div></article>
+        <article><div><small>Vehicles scheduled</small><strong>{plan.scheduledVehicleCount}</strong><em>With at least one trip</em></div></article>
+        <article><div><small>Idle vehicles</small><strong>{plan.idle.length}</strong><em>No trips scheduled that day</em></div></article>
+        <article><div><small>Bookings unassigned</small><strong>{plan.unassigned.length}</strong><em>{fmt(plan.revenueAtRisk)} booking value unallocated</em></div></article>
+      </div>
+    </section>
+    <section className="reportCard reportWideCard">
+      <div className="reportCardHead"><div><h3>Unassigned bookings — allocation opportunities</h3><p>Suggested vehicles are matched by passenger capacity and booking-time availability. Suggestions are not automatic assignments.</p></div><span>{plan.unassigned.length} bookings</span></div>
+      {plan.recommendations.length?<div className="reportTableWrap"><table className="reportTable"><thead><tr><th>BOOKING / CUSTOMER</th><th>ROUTE</th><th>PICKUP</th><th>PASSENGERS</th><th>REVENUE</th><th>VEHICLE SUGGESTION</th></tr></thead><tbody>{plan.recommendations.map(({booking,candidates,selected})=><tr key={booking.id}><td><b className="reportRef">{booking.reference}</b><small className="reportCellSub">{booking.customer} · {booking.status}</small></td><td>{booking.origin} → {booking.destination}</td><td>{dateText(booking.pickupAt)}<small className="reportCellSub">{time(booking.pickupAt)}</small></td><td>{booking.passengers}</td><td>{fmt(booking.revenue)}</td><td>{selected?<><b>{selected.registration}</b><small className="reportCellSub">{selected.type} · capacity {selected.capacity}</small></>:<span className="reportIncomplete">{candidates.length===0?"No compatible free vehicle":"No vehicle match"}</span>}</td></tr>)}</tbody></table></div>:<div className="reportEmpty">No unassigned bookings for this date. All recorded trips have a vehicle or there is no booking demand.</div>}
+    </section>
+    <section className="reportCard reportWideCard">
+      <div className="reportCardHead"><div><h3>Vehicle deployment schedule</h3><p>Vehicles with bookings are listed first; idle vehicles are highlighted for dispatch and sales follow-up.</p></div><span>{plan.vehicleRows.length} active vehicles</span></div>
+      <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>VEHICLE</th><th>TYPE / CAPACITY</th><th>TRIPS</th><th>PLANNED REVENUE</th><th>DAY PLAN / UTILISATION</th></tr></thead><tbody>{plan.vehicleRows.map(v=><tr key={v.vehicle.id}><td><b>{v.vehicle.registration}</b></td><td>{v.vehicle.type}<small className="reportCellSub">Capacity {v.vehicle.capacity}</small></td><td>{v.trips.length}</td><td>{fmt(v.revenue)}</td><td>{v.trips.length?v.trips.map(t=><div key={t.id} style={{marginBottom:6}}><b>{time(t.pickupAt)}</b> · {t.origin} → {t.destination}<small className="reportCellSub">{t.reference} · {t.status}</small></div>):<span className="reportIncomplete">Idle — no trip scheduled</span>}</td></tr>)}</tbody></table></div>
+      {!fleetVehicles.length&&<div className="reportEmpty">No active vehicles found. Add vehicles in Master Data to build the dispatch plan.</div>}
+    </section>
+    <section className="reportCard reportWideCard"><div className="reportCardHead"><div><h3>Daily control actions</h3><p>Suggested checks to improve fleet utilisation and protect revenue.</p></div></div><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}><div><b>1. Cover unassigned demand</b><p className="reportTableHint">Contact customers or dispatch partners for bookings without a compatible free vehicle.</p></div><div><b>2. Sell idle capacity</b><p className="reportTableHint">Prioritise idle vehicles for airport transfers, hotel contracts, Ziyarat and return-trip enquiries.</p></div><div><b>3. Reduce empty repositioning</b><p className="reportTableHint">Review destination and next pickup location before sending a vehicle back empty.</p></div><div><b>4. Confirm driver readiness</b><p className="reportTableHint">Check driver availability, rest time and vehicle condition before confirming each suggested allocation.</p></div></div></section>
+    <div className="reportFootnote"><span>ⓘ</span><p><b>Planning basis:</b> Vehicle availability is estimated from saved booking pickup/return times; a booking without a return time is treated as a one-hour slot. Suggested vehicles respect recorded passenger capacity and overlapping vehicle bookings. This is a planning aid, not live GPS, driver-duty or maintenance availability. Booking value shown as unallocated is not a forecast of lost revenue.</p></div>
+  </div>;
+}
