@@ -9,7 +9,7 @@ const schema=z.object({
  cashBankAccountId:z.string().min(1),creditAccountId:z.string().min(1),amount:z.coerce.number().positive().max(9999999999),
  description:z.string().trim().min(3).max(240),receiptReference:z.string().max(100).optional(),
  receiptKind:z.enum(["CUSTOMER_PAYMENT","ADVANCE","OTHER"]).default("CUSTOMER_PAYMENT"),
- invoiceId:z.string().optional()
+ customerId:z.string().optional(),invoiceId:z.string().optional()
 });
 export async function GET(request:NextRequest){
  const session=await getSession();if(!session)return NextResponse.json({error:"Please sign in again."},{status:401});
@@ -37,6 +37,7 @@ export async function POST(request:NextRequest){
     if(!invoice)return Promise.reject(new Error("Invoice not found."));
     const outstanding=Math.round((Number(invoice.total)-Number(invoice.paidAmount))*100);
     if(cents>outstanding)return Promise.reject(new Error("Receipt amount exceeds the selected invoice's outstanding balance."));
+    if(d.customerId&&invoice.customerId!==d.customerId)return Promise.reject(new Error("Selected invoice does not belong to the selected customer."));
     if(invoice.customer.name.toLowerCase()!==d.party.toLowerCase())return Promise.reject(new Error("Selected invoice does not belong to the named customer."));
    }
    const amount=new Prisma.Decimal(cents).div(100);
