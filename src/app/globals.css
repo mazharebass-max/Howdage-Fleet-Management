@@ -544,3 +544,111 @@ tbody tr:hover td{background:#f8fbfd}
  .brandLink>span:last-child,.sidebar .navTitle,.sidebar .navItem:not(.active){display:none}
  .topbar{padding:0 16px!important}
 }
+
+
+/* Final shared ERP palette and navigation finish */
+:root{
+  --erp-navy:#17324b;
+  --erp-navy-2:#214966;
+  --erp-blue:#2875ad;
+  --erp-blue-hover:#1d628f;
+  --erp-blue-soft:#eaf3fa;
+  --erp-border:#dce5ed;
+  --erp-text:#26394b;
+  --erp-muted:#718295;
+  --erp-page:#f4f7fa;
+  --erp-surface:#ffffff;
+}
+html,body{background:var(--erp-page)!important;color:var(--erp-text)!important;font-family:Calibri,"Segoe UI",Arial,sans-serif!important}
+.appShell,.mainArea{background:var(--erp-page)!important}
+.sidebar{
+  width:252px!important;min-height:100vh;background:var(--erp-navy)!important;
+  border-right:1px solid #29465f!important;padding:24px 15px 17px!important
+}
+.brandLink{padding:4px 9px 21px!important}
+.brandMark{background:#edf4fa!important;color:#173d5d!important;border:0!important;border-radius:7px!important}
+.sideDivider{background:#304b62!important;margin-bottom:22px!important}
+.navTitle{color:#9aafc1!important;font-size:10px!important;letter-spacing:1.25px!important}
+.navItem{
+  min-height:40px!important;height:40px!important;padding:0 12px!important;
+  border:1px solid transparent!important;border-radius:5px!important;
+  color:#d4dee7!important;font:500 13px Calibri,"Segoe UI",Arial,sans-serif!important
+}
+.navItem:hover{background:#21435f!important;color:#fff!important}
+.navItem.active{background:#254d6c!important;color:#fff!important;box-shadow:inset 3px 0 #79b3dc!important}
+.navIcon{color:#b5c8d8!important}
+.navItem.active .navIcon{color:#fff!important}
+.reportsNavDropdown{margin:2px 0 7px!important}
+.reportsNavDropdown>summary.navItem,
+.reportsNavDropdown>summary.navItem:hover{
+  min-height:40px!important;height:40px!important;padding:0 12px!important;
+  border:1px solid transparent!important;border-radius:5px!important;
+  background:transparent!important;color:#d4dee7!important;
+  box-shadow:none!important;font:500 13px Calibri,"Segoe UI",Arial,sans-serif!important
+}
+.reportsNavDropdown>summary.navItem:hover{background:#21435f!important;color:#fff!important}
+.reportsNavDropdown>summary.navItem.active{
+  background:#254d6c!important;color:#fff!important;
+  box-shadow:inset 3px 0 #79b3dc!important
+}
+.reportsNavDropdown>summary .reportsNavChevron{
+  background:transparent!important;color:#b8cbd9!important;
+  width:20px!important;height:20px!important
+}
+.reportsNavDropdown .reportSidebarSubnav{
+  margin:4px 0 9px 18px!important;padding:3px 0 3px 12px!important;
+  border-left:1px solid #45627a!important;gap:2px!important
+}
+.reportsNavDropdown .reportSidebarSubnav a{
+  min-height:33px!important;padding:7px 9px!important;border:1px solid transparent!important;
+  border-radius:4px!important;color:#c0cfdb!important;
+  font:500 12px Calibri,"Segoe UI",Arial,sans-serif!important
+}
+.reportsNavDropdown .reportSidebarSubnav a:before{background:#7895ab!important;width:4px!important;height:4px!important}
+.reportsNavDropdown .reportSidebarSubnav a:hover{
+  background:#21435f!important;border-color:#31536e!important;
+  color:#fff!important;transform:none!important
+}
+.sideBottom{border-top:1px solid #304b62!important}
+.userAvatar{background:#eaf2f8!important;color:#1b527b!important}
+.userInfo b{color:#f0f5f9!important}
+.userInfo small,.logoutBtn{color:#b4c5d2!important}
+.topbar{background:#fff!important;border-bottom:1px solid var(--erp-border)!important}
+.dashboardContent{max-width:1640px!important}
+.panel,.statCard,.bookingStats>div{
+  background:#fff!important;border:1px solid var(--erp-border)!important;
+  border-radius:7px!important;box-shadow:0 1px 3px rgba(25,48,69,.045)!important
+}
+.primaryBtn,.formActions button,.authCard button{
+  background:var(--erp-blue)!important;border:1px solid var(--erp-blue)!important;
+  border-radius:5px!important;color:#fff!important;box-shadow:none!important
+}
+.primaryBtn:hover,.formActions button:hover,.authCard button:hover{
+  background:var(--erp-blue-hover)!important;border-color:var(--erp-blue-hover)!important
+}
+@media(max-width:760px){
+  .appShell{display:flex!important;flex-direction:column!important}
+  .sidebar{
+    position:relative!important;width:100%!important;min-height:0!important;height:auto!important;
+    padding:10px 12px!important;display:flex!important;flex-direction:row!important;
+    align-items:center!important;gap:12px!important;overflow-x:auto!important
+  }
+  .brandLink{flex:0 0 auto!important;padding:0 8px!important}
+  .brandLink>span:last-child{display:block!important}
+  .brandLink b{font-size:16px!important}
+  .brandLink small{font-size:8px!important}
+  .sideDivider,.sideBottom{display:none!important}
+  .sidebar .navGroup{display:flex!important;align-items:center!important;gap:3px!important;margin:0!important;flex:0 0 auto!important}
+  .sidebar .navTitle{display:none!important}
+  .sidebar .navItem,.sidebar .navItem:not(.active){
+    display:flex!important;flex:0 0 auto!important;width:auto!important;
+    height:35px!important;min-height:35px!important;padding:0 9px!important;
+    font-size:11px!important;white-space:nowrap!important
+  }
+  .sidebar .navIcon{display:inline-block!important;font-size:13px!important}
+  .reportsNavDropdown{flex:0 0 auto!important}
+  .reportsNavDropdown>summary.navItem{height:35px!important;min-height:35px!important}
+  .reportsNavDropdown .reportSidebarSubnav{display:none!important}
+  .mainArea{width:100%!important}
+  .topbar{padding:0 15px!important}
+}
