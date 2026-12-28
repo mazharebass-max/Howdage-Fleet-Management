@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AppSidebar from "./app-sidebar";
+import AppSidebar from "../app-sidebar";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
