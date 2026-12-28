@@ -47,6 +47,8 @@ const reportItems=[
 
 export default function AppSidebar({active,email,role}:Props){
  const [query,setQuery]=useState("");
+ const [masterOpen,setMasterOpen]=useState(active==="customers"||active==="drivers"||active==="vendors"||active==="vehicles");
+ const [reportsOpen,setReportsOpen]=useState(active==="reports");
  const searchRef=useRef<HTMLInputElement>(null);
  const normalized=query.trim().toLowerCase();
  const visibleGroups=useMemo(()=>groups.map(group=>({...group,items:group.items.filter(item=>!normalized||item.label.toLowerCase().includes(normalized))})).filter(group=>group.items.length>0),[normalized]);
@@ -54,6 +56,7 @@ export default function AppSidebar({active,email,role}:Props){
  const showMaster=visibleMasterItems.length>0;
  const visibleReports=reportItems.filter(item=>!normalized||item.label.toLowerCase().includes(normalized));
  const showReports=!normalized||"reports".includes(normalized)||visibleReports.length>0;
+ useEffect(()=>{if(active==="customers"||active==="drivers"||active==="vendors"||active==="vehicles")setMasterOpen(true);if(active==="reports")setReportsOpen(true);},[active]);
  useEffect(()=>{
   const onShortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchRef.current?.focus();}};
   window.addEventListener("keydown",onShortcut);
@@ -69,8 +72,8 @@ export default function AppSidebar({active,email,role}:Props){
   </div>
   <nav className="fresaNav" aria-label="Main navigation">
    {visibleGroups.map(group=><div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item=><Link key={item.key} className={"navItem "+(active===item.key?"active":"")} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div>)}
-   {showMaster&&<div className="navGroup"><div className="navTitle">MASTER DATA</div><details className="reportsNavDropdown masterNavDropdown" open={visibleMasterItems.some(item=>active===item.key)||!!normalized}><summary className={"navItem "+(visibleMasterItems.some(item=>active===item.key)?"active":"")}><NavIcon name="master"/><span>Master</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Master data submenu">{visibleMasterItems.map(item=><Link key={item.key} className={active===item.key?"active":""} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div></details></div>}
-   {showReports&&<div className="navGroup"><div className="navTitle">REPORTS</div><details className="reportsNavDropdown" open={active==="reports"||!!normalized}><summary className={"navItem "+(active==="reports"?"active":"")}><NavIcon name="reports"/><span>Reports</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Reports submenu">{visibleReports.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}{visibleReports.length===0&&<span className="navNoMatches">No matching reports</span>}</div></details></div>}
+   {showMaster&&<div className="navGroup"><div className="navTitle">MASTER DATA</div><div className="reportsNavDropdown masterNavDropdown"><button type="button" className={"navItem "+(visibleMasterItems.some(item=>active===item.key)?"active":"")} aria-expanded={masterOpen||!!normalized} onClick={()=>setMasterOpen(value=>!value)}><NavIcon name="master"/><span>Master</span><span className="reportsNavChevron">⌄</span></button>{(masterOpen||!!normalized)&&<div className="reportSidebarSubnav" aria-label="Master data submenu">{visibleMasterItems.map(item=><Link key={item.key} className={active===item.key?"active":""} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div>}</div></div>}
+   {showReports&&<div className="navGroup"><div className="navTitle">REPORTS</div><div className="reportsNavDropdown"><button type="button" className={"navItem "+(active==="reports"?"active":"")} aria-expanded={reportsOpen||!!normalized} onClick={()=>setReportsOpen(value=>!value)}><NavIcon name="reports"/><span>Reports</span><span className="reportsNavChevron">⌄</span></button>{(reportsOpen||!!normalized)&&<div className="reportSidebarSubnav" aria-label="Reports submenu">{visibleReports.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}{visibleReports.length===0&&<span className="navNoMatches">No matching reports</span>}</div>}</div></div>}
    {visibleGroups.length===0&&!showMaster&&!showReports&&<div className="navNoResults">No modules or reports match “{query}”.</div>}
   </nav>
   <div className="sideBottom"><div className="userAvatar">{email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{email}</b><small>{role.replace("_"," ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out">↪</button></form></div>
