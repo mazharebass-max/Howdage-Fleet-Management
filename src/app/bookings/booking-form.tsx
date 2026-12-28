@@ -43,14 +43,11 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
       <label className="field">Vehicle<select name="vehicleId" defaultValue=""><option value="">Not assigned</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.registration} · {v.type} · capacity {v.capacity}</option>)}</select></label>
       <label className="field">Driver<select name="driverId" value={driverId} onChange={e=>setDriverId(e.target.value)}><option value="">Not assigned</option>{drivers.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
     </div>
-    <div className="formSectionTitle">Driver commission <span className="optionalLabel">Optional · per booking</span></div>
-    <div className="formGrid">
-      <label className="field">Driver commission (SAR)<input name="driverCommissionAmount" type="number" min="0" step="0.01" placeholder="Leave blank if not applicable" disabled={!driverId}/><span className="fieldHint">Select a driver above to enter the agreed commission for this trip.</span></label>
-    </div>
     <div className="formSectionTitle">Charges & notes</div>
     <div className="formGrid">
       <label className="field">Customer charge / revenue (SAR)<input name="revenue" type="number" min="0" step="0.01" placeholder="0.00"/></label>
       <label className="field">Estimated operating cost (SAR)<input name="estimatedCost" type="number" min="0" step="0.01" placeholder="0.00"/></label>
+      <label className="field">Driver commission (SAR)<input name="driverCommissionAmount" type="number" min="0" step="0.01" placeholder="0.00" disabled={!driverId}/><span className="fieldHint">Enter the agreed commission for the selected driver.</span></label>
       <label className="field full">Trip notes<textarea name="notes" rows={3} placeholder="Special instructions, luggage, waiting time, etc."/></label>
     </div>
     {error && <div className="formAlert errorAlert">{error}</div>}
