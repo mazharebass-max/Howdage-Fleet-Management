@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Props={active:string;email:string;role:string};
+type NavItem={label:string;href:string;key:string;icon:string};
+type NavGroup={title:string;items:NavItem[]};
 
 function NavIcon({name}:{name:string}){
   const paths:Record<string,string>={
@@ -11,26 +16,52 @@ function NavIcon({name}:{name:string}){
     reports:"M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
     customers:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
     vehicles:"M5 11l1.5-5h11L19 11 M3 11h18v8H3z M6 19v2 M18 19v2 M6 15h.01 M18 15h.01",
-    drivers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0 M12 12v4 M8 16h8"
+    drivers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0 M12 12v4 M8 16h8",
+    search:"M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z M17 17l4 4"
   };
   return <svg className="navSvg" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]||paths.dashboard}/></svg>;
 }
 
-const groups=[
+const groups:NavGroup[]=[
   {title:"WORKSPACE",items:[{label:"Dashboard",href:"/",key:"dashboard",icon:"dashboard"}]},
   {title:"OPERATIONS",items:[{label:"Bookings",href:"/bookings",key:"bookings",icon:"bookings"},{label:"Vehicle tracking",href:"/tracking",key:"tracking",icon:"tracking"}]},
   {title:"FINANCE",items:[{label:"Accounts",href:"/accounts",key:"accounts",icon:"accounts"}]},
   {title:"MASTER DATA",items:[{label:"Customers",href:"/customers",key:"customers",icon:"customers"},{label:"Vehicles",href:"/vehicles",key:"vehicles",icon:"vehicles"},{label:"Drivers",href:"/drivers",key:"drivers",icon:"drivers"}]}
 ];
+const reportItems=[
+  {label:"Management overview",href:"/reports?view=overview"},
+  {label:"Fleet day plan",href:"/reports?view=dayplan"},
+  {label:"Vehicle profitability",href:"/reports?view=vehicle"},
+  {label:"Driver performance",href:"/reports?view=driver"},
+  {label:"Customer revenue",href:"/reports?view=customer"},
+  {label:"Trip register",href:"/reports?view=trips"},
+  {label:"Driver commission",href:"/reports?view=commissions"}
+];
 
 export default function AppSidebar({active,email,role}:Props){
+ const [query,setQuery]=useState("");
+ const searchRef=useRef<HTMLInputElement>(null);
+ const normalized=query.trim().toLowerCase();
+ const visibleGroups=useMemo(()=>groups.map(group=>({...group,items:group.items.filter(item=>!normalized||item.label.toLowerCase().includes(normalized))})).filter(group=>group.items.length>0),[normalized]);
+ const visibleReports=reportItems.filter(item=>!normalized||item.label.toLowerCase().includes(normalized));
+ const showReports=!normalized||"reports".includes(normalized)||visibleReports.length>0;
+ useEffect(()=>{
+  const onShortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchRef.current?.focus();}};
+  window.addEventListener("keydown",onShortcut);
+  return ()=>window.removeEventListener("keydown",onShortcut);
+ },[]);
  return <aside className="sidebar fresaSidebar">
   <Link className="brandLink" href="/"><span className="brandMark">H</span><span className="brandText"><b>HOWDAGE</b><small>FLEET MANAGEMENT</small></span></Link>
   <div className="sideDivider"/>
+  <div className="navSearchWrap">
+   <NavIcon name="search"/>
+   <input ref={searchRef} className="navSearchInput" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Find a module or report…" aria-label="Search navigation"/>
+   {query?<button type="button" className="navSearchClear" onClick={()=>{setQuery("");searchRef.current?.focus();}} aria-label="Clear navigation search">×</button>:<kbd>Ctrl K</kbd>}
+  </div>
   <nav className="fresaNav" aria-label="Main navigation">
-   {groups.slice(0,2).map(group=><div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item=><Link key={item.key} className={"navItem "+(active===item.key?"active":"")} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div>)}
-   <div className="navGroup"><div className="navTitle">MANAGEMENT</div><details className="reportsNavDropdown" open={active==="reports"}><summary className={"navItem "+(active==="reports"?"active":"")}><NavIcon name="reports"/><span>Reports</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Reports submenu"><Link href="/reports?view=overview">Management overview</Link><Link href="/reports?view=dayplan">Fleet day plan</Link><Link href="/reports?view=vehicle">Vehicle profitability</Link><Link href="/reports?view=driver">Driver performance</Link><Link href="/reports?view=customer">Customer revenue</Link><Link href="/reports?view=trips">Trip register</Link><Link href="/reports?view=commissions">Driver commission</Link></div></details></div>
-   {groups.slice(2).map(group=><div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item=><Link key={item.key} className={"navItem "+(active===item.key?"active":"")} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div>)}
+   {visibleGroups.map(group=><div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item=><Link key={item.key} className={"navItem "+(active===item.key?"active":"")} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div>)}
+   {showReports&&<div className="navGroup"><div className="navTitle">MANAGEMENT</div><details className="reportsNavDropdown" open={active==="reports"||!!normalized}><summary className={"navItem "+(active==="reports"?"active":"")}><NavIcon name="reports"/><span>Reports</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Reports submenu">{visibleReports.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}{visibleReports.length===0&&<span className="navNoMatches">No matching reports</span>}</div></details></div>}
+   {visibleGroups.length===0&&!showReports&&<div className="navNoResults">No modules or reports match “{query}”.</div>}
   </nav>
   <div className="sideBottom"><div className="userAvatar">{email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{email}</b><small>{role.replace("_"," ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out">↪</button></form></div>
  </aside>;
