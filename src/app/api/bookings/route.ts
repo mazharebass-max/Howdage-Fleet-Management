@@ -16,6 +16,7 @@ const schema = z.object({
   driverId: z.string().optional().or(z.literal("")),
   revenue: z.string().optional().or(z.literal("")),
   estimatedCost: z.string().optional().or(z.literal("")),
+  driverCommissionAmount: z.string().optional().or(z.literal("")),
   notes: z.string().max(2000).optional(),
   status: z.enum(["DRAFT", "CONFIRMED"]).default("DRAFT")
 });
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
       if (!vehicle) return NextResponse.json({ error: "The selected vehicle is not active." }, { status: 400 });
       if (data.passengers > vehicle.capacity) return NextResponse.json({ error: `Passenger count exceeds vehicle capacity (${vehicle.capacity}).` }, { status: 400 });
     }
+    if (data.driverCommissionAmount && Number(data.driverCommissionAmount) > 0 && !data.driverId) return NextResponse.json({ error: "Assign a driver before entering driver commission." }, { status: 400 });
     if (data.driverId) {
       const driver = await prisma.driver.findFirst({ where: { id: data.driverId, active: true } });
       if (!driver) return NextResponse.json({ error: "The selected driver is not active." }, { status: 400 });
@@ -62,7 +64,11 @@ export async function POST(request: NextRequest) {
         driverId: data.driverId || null, revenue: data.revenue ? data.revenue : null,
         estimatedCost: data.estimatedCost ? data.estimatedCost : null, notes: data.notes || null, status: data.status
       }, include: { customer: true, vehicle: true, driver: true } });
-      await tx.auditLog.create({ data: { userId: session.id, action: "CREATE", entity: "Booking", entityId: created.id, details: { reference: created.reference, status: created.status } } });
+      if (data.driverCommissionAmount && Number(data.driverCommissionAmount) > 0 && created.driverId) {
+        const commissionReference = "DC-" + new Date().toISOString().slice(0,10).replaceAll("-", "") + "-" + crypto.randomUUID().slice(0,6).toUpperCase();
+        await tx.driverCommission.create({ data: { reference: commissionReference, bookingId: created.id, driverId: created.driverId, amount: new Prisma.Decimal(Number(data.driverCommissionAmount).toFixed(2)), createdById: session.id } });
+      }
+      await tx.auditLog.create({ data: { userId: session.id, action: "CREATE", entity: "Booking", entityId: created.id, details: { reference: created.reference, status: created.status, driverCommissionAmount: data.driverCommissionAmount || null } } });
       return created;
     });
     return NextResponse.json({ ok: true, booking: { id: booking.id, reference: booking.reference } }, { status: 201 });
