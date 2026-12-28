@@ -14,7 +14,7 @@ const commissionSchema = z.object({
 const paymentSchema = z.object({
   commissionId: z.string().min(1),
   amount: z.coerce.number().positive().max(99999999.99),
-  paidAt: z.string().datetime().optional(),
+  paidAt: z.string().optional().or(z.literal("")),
   method: z.string().max(60).optional(),
   notes: z.string().max(500).optional()
 });
