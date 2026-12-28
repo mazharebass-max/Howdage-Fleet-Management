@@ -432,3 +432,14 @@ button.reportNavButton.selected{background:#eaf3fb!important;border-color:#b9d5e
 .reportWorkspace{display:block!important;width:100%;min-width:0}
 .reportRail{display:none!important}
 .reportMain{width:100%!important;min-width:0!important;overflow:visible!important}
+
+
+/* Reports is one expandable navigation item; report links are its nested dropdown. */
+.reportsNavDropdown{margin:0;padding:0}
+.reportsNavDropdown>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.reportsNavDropdown>summary::-webkit-details-marker{display:none}
+.reportsNavDropdown .reportsNavChevron{margin-left:auto;font-size:15px;color:#6e879b;transition:transform .15s ease}
+.reportsNavDropdown:not([open]) .reportsNavChevron{transform:rotate(-90deg)}
+.reportsNavDropdown .reportSidebarSubnav{display:flex;flex-direction:column;gap:1px;margin:3px 0 8px 25px;padding:3px 0 3px 11px;border-left:2px solid #dce8f2}
+.reportsNavDropdown .reportSidebarSubnav a{display:block;padding:7px 9px;border-radius:4px;color:#62778a;text-decoration:none;font:500 13px Calibri,"Segoe UI",Arial,sans-serif;line-height:1.25}
+.reportsNavDropdown .reportSidebarSubnav a:hover{background:#f1f6fa;color:#1769aa}
