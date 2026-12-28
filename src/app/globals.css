@@ -443,3 +443,47 @@ button.reportNavButton.selected{background:#eaf3fb!important;border-color:#b9d5e
 .reportsNavDropdown .reportSidebarSubnav{display:flex;flex-direction:column;gap:1px;margin:3px 0 8px 25px;padding:3px 0 3px 11px;border-left:2px solid #dce8f2}
 .reportsNavDropdown .reportSidebarSubnav a{display:block;padding:7px 9px;border-radius:4px;color:#62778a;text-decoration:none;font:500 13px Calibri,"Segoe UI",Arial,sans-serif;line-height:1.25}
 .reportsNavDropdown .reportSidebarSubnav a:hover{background:#f1f6fa;color:#1769aa}
+
+
+/* Polished ERP sidebar controls: clear hierarchy, restrained blue accents, no glossy effects. */
+.reportsNavDropdown{margin:3px 0 8px!important}
+.reportsNavDropdown>summary.navItem{
+  min-height:44px!important;height:44px!important;padding:0 13px!important;
+  border:1px solid #d8e7f3!important;border-radius:8px!important;
+  background:linear-gradient(180deg,#f5faff 0%,#eaf3fb 100%)!important;
+  color:#155b91!important;font:600 14px Calibri,"Segoe UI",Arial,sans-serif!important;
+  box-shadow:0 1px 2px rgba(20,55,85,.05),inset 3px 0 #287db5!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important
+}
+.reportsNavDropdown>summary.navItem:hover{
+  background:#e6f1fa!important;border-color:#c4dced!important;
+  box-shadow:0 2px 5px rgba(20,55,85,.08),inset 3px 0 #176da9!important
+}
+.reportsNavDropdown>summary .reportsNavChevron{
+  display:grid;place-items:center;width:23px;height:23px;border-radius:6px;
+  background:#dcebf7;color:#236c9f;font-size:16px;font-weight:700
+}
+.reportsNavDropdown .reportSidebarSubnav{
+  gap:4px!important;margin:7px 0 10px 17px!important;padding:3px 0 3px 13px!important;
+  border-left:2px solid #d6e5f1!important
+}
+.reportsNavDropdown .reportSidebarSubnav a{
+  position:relative;display:flex!important;align-items:center;min-height:35px;
+  padding:7px 10px 7px 13px!important;border:1px solid transparent;border-radius:6px;
+  color:#617589!important;font:500 13px Calibri,"Segoe UI",Arial,sans-serif!important;
+  text-decoration:none!important;transition:all .15s ease
+}
+.reportsNavDropdown .reportSidebarSubnav a:before{
+  content:"";width:5px;height:5px;border-radius:50%;background:#9bb4c9;
+  margin-right:10px;flex:0 0 5px
+}
+.reportsNavDropdown .reportSidebarSubnav a:hover{
+  background:#f2f7fb!important;border-color:#e2edf5!important;color:#1769aa!important;
+  transform:translateX(2px)
+}
+.reportsNavDropdown .reportSidebarSubnav a:focus-visible{
+  outline:2px solid #78add2;outline-offset:1px
+}
+@media(prefers-reduced-motion:reduce){
+ .reportsNavDropdown>summary.navItem,.reportsNavDropdown .reportSidebarSubnav a{transition:none!important}
+}
