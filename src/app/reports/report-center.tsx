@@ -154,6 +154,9 @@ function BookingTable({rows,expanded,setExpanded}:{rows:BookingRow[];expanded:st
 function CommissionReport({rows}:{rows:CommissionRow[]}){const earned=rows.reduce((s,r)=>s+r.amount,0);const paid=rows.reduce((s,r)=>s+r.paid,0);return <section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Driver commission report</h3><p>Booking-level commission, payments and outstanding driver balances.</p></div><span>{rows.length} records</span></div><div className="reportKpis"><article><div><small>Total earned</small><strong>{fmt(earned)}</strong></div></article><article><div><small>Total paid</small><strong>{fmt(paid)}</strong></div></article><article><div><small>Outstanding</small><strong>{fmt(Math.max(0,earned-paid))}</strong></div></article></div><div className="reportTableWrap"><table className="reportTable"><thead><tr><th>COMMISSION REF.</th><th>BOOKING</th><th>CUSTOMER</th><th>DRIVER</th><th>TRIP DATE</th><th>COMMISSION</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><b className="reportRef">{r.reference}</b></td><td>{r.bookingReference}</td><td>{r.customer}</td><td>{r.driver}</td><td>{dateText(r.tripDate)}</td><td>{fmt(r.amount)}</td><td>{fmt(r.paid)}</td><td><b>{fmt(Math.max(0,r.amount-r.paid))}</b></td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status.replace("_"," ")}</span></td></tr>)}</tbody></table></div>{!rows.length&&<div className="reportEmpty">No driver commission has been entered on a booking yet.</div>}</section>;}
 
 
+const cityKey=(value:string)=>{const x=value.toLowerCase().replace(/[^a-z]/g,"");if(["jeddah","jed","kaia","jeddahairport","kingabdulazizinternationalairport"].includes(x))return "jeddah";if(["makkah","mecca","mka"].includes(x))return "makkah";if(["madinah","madina","medina","med"].includes(x))return "madinah";return x;};
+const repositionMinutes=(from:string,to:string)=>{const a=cityKey(from),b=cityKey(to);if(!a||!b)return 120;if(a===b)return 30;const pair=[a,b].sort().join("-");if(pair==="jeddah-makkah")return 90;if(pair==="makkah-madinah")return 270;if(pair==="jeddah-madinah")return 300;return 150;};
+const estimatedTripMinutes=(from:string,to:string)=>cityKey(from)===cityKey(to)?60:repositionMinutes(from,to);
 function FleetDayPlan({rows,fleetVehicles}:{rows:BookingRow[];fleetVehicles:FleetVehicle[]}){
   const [day,setDay]=useState("");
   useEffect(()=>{const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);setDay(local);},[]);
@@ -161,7 +164,7 @@ function FleetDayPlan({rows,fleetVehicles}:{rows:BookingRow[];fleetVehicles:Flee
     if(!day)return null;
     const start=new Date(day+"T00:00:00");
     const end=new Date(start.getTime()+24*60*60*1000);
-    const interval=(r:BookingRow)=>({start:new Date(r.pickupAt),end:r.returnAt?new Date(r.returnAt):new Date(new Date(r.pickupAt).getTime()+60*60*1000)});
+    const interval=(r:BookingRow)=>({start:new Date(r.pickupAt),end:r.returnAt?new Date(r.returnAt):new Date(new Date(r.pickupAt).getTime()+estimatedTripMinutes(r.origin,r.destination)*60*1000)});
     const overlaps=(a:{start:Date;end:Date},b:{start:Date;end:Date})=>a.start<b.end&&a.end>b.start;
     const dayRows=rows.filter(r=>r.status!=="CANCELLED"&&overlaps(interval(r),{start,end})).sort((a,b)=>a.pickupAt.localeCompare(b.pickupAt));
     const assigned=dayRows.filter(r=>r.vehicle!=="Not assigned");
@@ -170,22 +173,38 @@ function FleetDayPlan({rows,fleetVehicles}:{rows:BookingRow[];fleetVehicles:Flee
       const trips=assigned.filter(r=>r.vehicle===v.registration).sort((a,b)=>a.pickupAt.localeCompare(b.pickupAt));
       return {vehicle:v,trips,revenue:trips.reduce((s,r)=>s+r.revenue,0)};
     });
-    const reserved=new Map<string,{start:Date;end:Date}[]>();
+    const reserved=new Map<string,{start:Date;end:Date;booking:BookingRow}[]>();
     const recommendations=unassigned.map(booking=>{
       const slot=interval(booking);
       const candidates=fleetVehicles.filter(v=>v.capacity>=booking.passengers).filter(v=>{
-        const existing=rows.filter(r=>r.vehicle===v.registration&&r.status!=="CANCELLED").map(interval);
-        const proposed=reserved.get(v.id)||[];
-        return !existing.some(x=>overlaps(x,slot))&&!proposed.some(x=>overlaps(x,slot));
+        const existing=rows.filter(r=>r.vehicle===v.registration&&r.status!=="CANCELLED").map(r=>({...interval(r),booking:r}));
+        const schedule=[...existing,...(reserved.get(v.id)||[])].sort((a,b)=>a.start.getTime()-b.start.getTime());
+        if(schedule.some(x=>overlaps(x,slot)))return false;
+        const before=schedule.filter(x=>x.end<=slot.start).sort((a,b)=>b.end.getTime()-a.end.getTime())[0];
+        const after=schedule.filter(x=>x.start>=slot.end).sort((a,b)=>a.start.getTime()-b.start.getTime())[0];
+        if(before&&before.end.getTime()+repositionMinutes(before.booking.destination,booking.origin)*60000>slot.start.getTime())return false;
+        if(after&&slot.end.getTime()+repositionMinutes(booking.destination,after.booking.origin)*60000>after.start.getTime())return false;
+        return true;
       }).sort((a,b)=>a.capacity-b.capacity);
       const selected=candidates[0];
-      if(selected)reserved.set(selected.id,[...(reserved.get(selected.id)||[]),slot]);
+      if(selected)reserved.set(selected.id,[...(reserved.get(selected.id)||[]),{...slot,booking}]);
       return {booking,candidates,selected};
+    });
+    const returnConnections=recommendations.flatMap(({booking,selected})=>{
+      if(!selected)return [];
+      const slot=interval(booking);
+      const previous=assigned.filter(r=>r.vehicle===selected.registration&&cityKey(r.destination)===cityKey(booking.origin)&&interval(r).end<=slot.start)
+        .sort((a,b)=>interval(b).end.getTime()-interval(a).end.getTime())[0];
+      if(!previous)return [];
+      const gap=Math.round((slot.start.getTime()-interval(previous).end.getTime())/60000);
+      const reposition=repositionMinutes(previous.destination,booking.origin);
+      if(gap<reposition||gap>18*60)return [];
+      return [{vehicle:selected.registration,from:previous,to:booking,gap,reposition}];
     });
     const idle=vehicleRows.filter(x=>x.trips.length===0);
     const revenueAtRisk=unassigned.reduce((s,r)=>s+r.revenue,0);
     const scheduledVehicleCount=vehicleRows.filter(x=>x.trips.length>0).length;
-    return {dayRows,assigned,unassigned,vehicleRows,idle,recommendations,revenueAtRisk,scheduledVehicleCount};
+    return {dayRows,assigned,unassigned,vehicleRows,idle,recommendations,returnConnections,revenueAtRisk,scheduledVehicleCount};
   },[rows,fleetVehicles,day]);
   const time=(s:string)=>new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(s));
   const exportPlan=()=>{
@@ -202,12 +221,16 @@ function FleetDayPlan({rows,fleetVehicles}:{rows:BookingRow[];fleetVehicles:Flee
         <article><div><small>Active vehicles</small><strong>{fleetVehicles.length}</strong><em>Available fleet master</em></div></article>
         <article><div><small>Vehicles scheduled</small><strong>{plan.scheduledVehicleCount}</strong><em>With at least one trip</em></div></article>
         <article><div><small>Idle vehicles</small><strong>{plan.idle.length}</strong><em>No trips scheduled that day</em></div></article>
-        <article><div><small>Bookings unassigned</small><strong>{plan.unassigned.length}</strong><em>{fmt(plan.revenueAtRisk)} booking value unallocated</em></div></article>
+        <article><div><small>Bookings unassigned</small><strong>{plan.unassigned.length}</strong><em>{fmt(plan.revenueAtRisk)} booking value unallocated</em></div></article><article><div><small>Return-trip matches</small><strong>{plan.returnConnections.length}</strong><em>Drop-off linked to next pickup</em></div></article>
       </div>
     </section>
     <section className="reportCard reportWideCard">
       <div className="reportCardHead"><div><h3>Unassigned bookings — allocation opportunities</h3><p>Suggested vehicles are matched by passenger capacity and booking-time availability. Suggestions are not automatic assignments.</p></div><span>{plan.unassigned.length} bookings</span></div>
       {plan.recommendations.length?<div className="reportTableWrap"><table className="reportTable"><thead><tr><th>BOOKING / CUSTOMER</th><th>ROUTE</th><th>PICKUP</th><th>PASSENGERS</th><th>REVENUE</th><th>VEHICLE SUGGESTION</th></tr></thead><tbody>{plan.recommendations.map(({booking,candidates,selected})=><tr key={booking.id}><td><b className="reportRef">{booking.reference}</b><small className="reportCellSub">{booking.customer} · {booking.status}</small></td><td>{booking.origin} → {booking.destination}</td><td>{dateText(booking.pickupAt)}<small className="reportCellSub">{time(booking.pickupAt)}</small></td><td>{booking.passengers}</td><td>{fmt(booking.revenue)}</td><td>{selected?<><b>{selected.registration}</b><small className="reportCellSub">{selected.type} · capacity {selected.capacity}</small></>:<span className="reportIncomplete">{candidates.length===0?"No compatible free vehicle":"No vehicle match"}</span>}</td></tr>)}</tbody></table></div>:<div className="reportEmpty">No unassigned bookings for this date. All recorded trips have a vehicle or there is no booking demand.</div>}
+    </section>
+    <section className="reportCard reportWideCard">
+      <div className="reportCardHead"><div><h3>Drop-off to next-pickup connections</h3><p>Potential backhaul matches where an assigned vehicle can finish a drop-off and serve a later unassigned pickup.</p></div><span>{plan.returnConnections.length} connections</span></div>
+      {plan.returnConnections.length?<div className="reportTableWrap"><table className="reportTable"><thead><tr><th>VEHICLE</th><th>FIRST TRIP / DROP-OFF</th><th>NEXT PICKUP</th><th>AVAILABLE GAP</th><th>REPOSITION BUFFER</th><th>ADDITIONAL REVENUE</th></tr></thead><tbody>{plan.returnConnections.map(c=><tr key={c.vehicle+"-"+c.from.id+"-"+c.to.id}><td><b>{c.vehicle}</b></td><td>{c.from.origin} → {c.from.destination}<small className="reportCellSub">{c.from.reference} · {time(c.from.pickupAt)}</small></td><td>{c.to.origin} → {c.to.destination}<small className="reportCellSub">{c.to.reference} · {time(c.to.pickupAt)}</small></td><td>{Math.floor(c.gap/60)}h {c.gap%60}m</td><td>{c.reposition} min</td><td><b>{fmt(c.to.revenue)}</b></td></tr>)}</tbody></table></div>:<div className="reportEmpty">No confirmed drop-off-to-pickup links found for this date. Check unassigned bookings, pickup times and route locations.</div>}
     </section>
     <section className="reportCard reportWideCard">
       <div className="reportCardHead"><div><h3>Vehicle deployment schedule</h3><p>Vehicles with bookings are listed first; idle vehicles are highlighted for dispatch and sales follow-up.</p></div><span>{plan.vehicleRows.length} active vehicles</span></div>
