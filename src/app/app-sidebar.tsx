@@ -16,7 +16,7 @@ function NavIcon({name}:{name:string}){
     reports:"M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
     customers:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
     vehicles:"M5 11l1.5-5h11L19 11 M3 11h18v8H3z M6 19v2 M18 19v2 M6 15h.01 M18 15h.01",
-    drivers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0 M12 12v4 M8 16h8",
+    drivers:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0 M12 12v4 M8 16h8",\n    master:"M3 7h18 M5 3h14v18H5z M8 11h8 M8 15h5",\n    vendors:"M3 8h18l-2 13H5L3 8z M8 8l4-5 4 5 M9 12h6",
     search:"M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z M17 17l4 4"
   };
   return <svg className="navSvg" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]||paths.dashboard}/></svg>;
@@ -43,7 +43,7 @@ export default function AppSidebar({active,email,role}:Props){
  const searchRef=useRef<HTMLInputElement>(null);
  const normalized=query.trim().toLowerCase();
  const visibleGroups=useMemo(()=>groups.map(group=>({...group,items:group.items.filter(item=>!normalized||item.label.toLowerCase().includes(normalized))})).filter(group=>group.items.length>0),[normalized]);
- const visibleReports=reportItems.filter(item=>!normalized||item.label.toLowerCase().includes(normalized));
+ const visibleMasterItems=masterItems.filter(item=>!normalized||item.label.toLowerCase().includes(normalized)||"master master data".includes(normalized));\n const showMaster=visibleMasterItems.length>0;\n const visibleReports=reportItems.filter(item=>!normalized||item.label.toLowerCase().includes(normalized));
  const showReports=!normalized||"reports".includes(normalized)||visibleReports.length>0;
  useEffect(()=>{
   const onShortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchRef.current?.focus();}};
@@ -60,8 +60,8 @@ export default function AppSidebar({active,email,role}:Props){
   </div>
   <nav className="fresaNav" aria-label="Main navigation">
    {visibleGroups.map(group=><div className="navGroup" key={group.title}><div className="navTitle">{group.title}</div>{group.items.map(item=><Link key={item.key} className={"navItem "+(active===item.key?"active":"")} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div>)}
-   {showReports&&<div className="navGroup"><div className="navTitle">MANAGEMENT</div><details className="reportsNavDropdown" open={active==="reports"||!!normalized}><summary className={"navItem "+(active==="reports"?"active":"")}><NavIcon name="reports"/><span>Reports</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Reports submenu">{visibleReports.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}{visibleReports.length===0&&<span className="navNoMatches">No matching reports</span>}</div></details></div>}
-   {visibleGroups.length===0&&!showReports&&<div className="navNoResults">No modules or reports match “{query}”.</div>}
+   {showMaster&&<div className="navGroup"><div className="navTitle">MASTER DATA</div><details className="reportsNavDropdown masterNavDropdown" open={visibleMasterItems.some(item=>active===item.key)||!!normalized}><summary className={"navItem "+(visibleMasterItems.some(item=>active===item.key)?"active":"")}><NavIcon name="master"/><span>Master</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Master data submenu">{visibleMasterItems.map(item=><Link key={item.key} className={active===item.key?"active":""} href={item.href}><NavIcon name={item.icon}/><span>{item.label}</span></Link>)}</div></details></div>}\n   {showReports&&<div className="navGroup"><div className="navTitle">MANAGEMENT</div><details className="reportsNavDropdown" open={active==="reports"||!!normalized}><summary className={"navItem "+(active==="reports"?"active":"")}><NavIcon name="reports"/><span>Reports</span><span className="reportsNavChevron">⌄</span></summary><div className="reportSidebarSubnav" aria-label="Reports submenu">{visibleReports.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}{visibleReports.length===0&&<span className="navNoMatches">No matching reports</span>}</div></details></div>}
+   {visibleGroups.length===0&&!showMaster&&!showReports&&<div className="navNoResults">No modules or reports match “{query}”.</div>}
   </nav>
   <div className="sideBottom"><div className="userAvatar">{email.slice(0,1).toUpperCase()}</div><div className="userInfo"><b>{email}</b><small>{role.replace("_"," ")}</small></div><form action="/api/auth/logout" method="post"><button className="logoutBtn" aria-label="Sign out">↪</button></form></div>
  </aside>;
