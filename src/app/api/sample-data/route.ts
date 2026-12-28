@@ -81,7 +81,7 @@ export async function POST() {
         const slot = i % 15;
         const pickupAt = new Date(base.getTime() + day * 86400000 + (5 + slot) * 3600000);
         const returnAt = new Date(pickupAt.getTime() + ((origin.includes("Madinah") || destination.includes("Madinah")) ? 5 : 2) * 3600000);
-        const vehicleIndex = i % 15;
+        const vehicleIndex = i % 20;
         const driverIndex = i % 20;
         const reference = `HDG-DEMO-TRIP-${String(i + 1).padStart(3, "0")}`;
         const booking = await tx.booking.create({
