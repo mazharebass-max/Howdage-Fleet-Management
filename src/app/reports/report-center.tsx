@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type BookingRow = {
   id: string; reference: string; customer: string; vehicle: string; vehicleType: string;
@@ -16,6 +16,7 @@ const csvCell = (v: unknown) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
 
 export default function ReportCenter({ rows, generatedAt }: Props) {
   const [report, setReport] = useState<ReportKey>("overview");
+  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips"].includes(value)) setReport(value as ReportKey); }, []);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [vehicle, setVehicle] = useState("all");
@@ -97,9 +98,6 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
       <div className="reportActions"><span className="reportRefresh">● Live database data</span><button className="reportActionBtn secondary" onClick={()=>window.print()}>⇩　Print</button><button className="reportActionBtn" onClick={exportRows}>↓　Export CSV</button></div>
     </div>
     <div className="reportWorkspace">
-      <nav className="reportRail" aria-label="Reports">
-        {nav.map(n=><button key={n.key} type="button" className={"reportNavButton "+(report===n.key?"selected":"")} onClick={()=>{setReport(n.key);setExpanded(null);}}><span className="reportNavIcon">{n.icon}</span>{n.label}</button>)}
-      </nav>
       <section className="reportMain">
         <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
         <div className="reportFilterBar">
@@ -121,11 +119,11 @@ export default function ReportCenter({ rows, generatedAt }: Props) {
           <section className="reportCard reportChartCard"><div className="reportCardHead"><div><h3>Revenue trend</h3><p>Completed booking revenue by month</p></div><span>Last 8 active months</span></div>
             {monthRows.length?<div className="reportBarChart">{monthRows.map(m=><div className="reportBarColumn" key={m.month}><div className="reportBarValue">{shortMoney(m.income)}</div><div className="reportBarTrack"><i style={{height:(m.income/maxMonth*100)+"%"}}/></div><small>{m.month}</small></div>)}</div>:<div className="reportEmpty">No completed booking data for this selection.</div>}
           </section>
-          <section className="reportCard"><div className="reportCardHead"><div><h3>Top vehicles by revenue</h3><p>Highest earning assigned vehicles</p></div><button onClick={()=>setReport("vehicle")}>View report →</button></div>
+          <section className="reportCard"><div className="reportCardHead"><div><h3>Top vehicles by revenue</h3><p>Highest earning assigned vehicles</p></div><button onClick={()=>{window.location.href="/reports?view=vehicle";}}>View report →</button></div>
             {vehicleRows.slice(0,6).map(v=><div className="reportRankRow" key={v.name}><div><b>{v.name}</b><small>{v.trips} completed trips</small></div><div className="reportRankMetric"><strong>{shortMoney(v.income)}</strong><span><i style={{width:(v.income/maxVehicle*100)+"%"}}/></span></div></div>)}
             {!vehicleRows.length&&<div className="reportEmpty">No vehicle data available.</div>}
           </section>
-          <section className="reportCard reportWideCard"><div className="reportCardHead"><div><h3>Recent completed trips</h3><p>Latest activity in the selected reporting scope</p></div><button onClick={()=>setReport("trips")}>Open trip register →</button></div><BookingTable rows={completed.slice(0,7)} expanded={expanded} setExpanded={setExpanded}/></section>
+          <section className="reportCard reportWideCard"><div className="reportCardHead"><div><h3>Recent completed trips</h3><p>Latest activity in the selected reporting scope</p></div><button onClick={()=>{window.location.href="/reports?view=trips";}}>Open trip register →</button></div><BookingTable rows={completed.slice(0,7)} expanded={expanded} setExpanded={setExpanded}/></section>
         </div>}
         {report==="vehicle"&&<ReportAggregate rows={vehicleRows} label="Vehicle" expanded={expanded} setExpanded={setExpanded} />}
         {report==="driver"&&<ReportAggregate rows={driverRows} label="Driver" expanded={expanded} setExpanded={setExpanded} />}
