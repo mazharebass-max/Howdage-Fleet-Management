@@ -107,6 +107,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
     <div className="reportWorkspace">
       <section className="reportMain">
         <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":report==="dayplan"?"Plan vehicle deployment, identify unassigned trips and reduce idle fleet time.":report==="cashbook"?"Trace posted cash and bank receipts, payments and running balances.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
+        {report!=="cashbook"&&<>
         <div className="reportFilterBar">
           <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
           <label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
@@ -122,6 +123,8 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
           <article><span className="reportKpiIcon amber">↘</span><div><small>Actual trip costs</small><strong>{shortMoney(actual)}</strong><em>{actualCoverage} of {completed.length} costed</em></div></article>
           <article><span className="reportKpiIcon violet">◈</span><div><small>Trip contribution</small><strong>{netKnown?shortMoney(net):"—"}</strong><em>{netKnown?margin.toFixed(1)+"% margin":"Actual cost data incomplete"}</em></div></article>
         </div>
+
+        </>}
         {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}
         {report==="cashbook"&&<CashBookReport rows={cashBookRows}/>}
         {report==="overview"&&<div className="reportAnalysisGrid">
