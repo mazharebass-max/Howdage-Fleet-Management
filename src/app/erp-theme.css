@@ -248,3 +248,40 @@ tbody tr:hover{background:#fafcfd}
 @media(max-width:680px){
  .fresaSidebar .reportSidebarSubnav{border-color:#6c91ab!important;background:#214d6d!important}
 }
+
+
+/* Natural sage navigation palette — calm, understated and easy on the eyes */
+:root{
+ --erp-navy:#60776b;
+ --erp-navy-deep:#50675c;
+}
+.sidebar.fresaSidebar{background:#60776b!important}
+.fresaSidebar .sideDivider{background:#80958a!important}
+.fresaSidebar .brandMark{background:#f3f5ef!important;color:#52695d!important}
+.fresaSidebar .brandText small{color:#e0e8df!important}
+.fresaSidebar .navTitle{color:#e0e8e2!important}
+.fresaSidebar .navItem{color:#f5f7f3!important}
+.fresaSidebar .navItem:hover{background:#71887b!important;color:#fff!important}
+.fresaSidebar .navItem.active{background:#7e9688!important;border-color:#91a69a!important;color:#fff!important;box-shadow:inset 3px 0 #e4ecdf!important}
+.fresaSidebar .navSvg{color:#e0e9e2!important}
+.fresaSidebar .navItem.active .navSvg{color:#fff!important}
+.fresaSidebar .sideBottom{border-top-color:#80958a!important}
+.fresaSidebar .userAvatar{background:#f3f5ef!important;color:#52695d!important}
+.fresaSidebar .userInfo b{color:#fff!important}
+.fresaSidebar .userInfo small{color:#e0e8df!important}
+.fresaSidebar .logoutBtn{color:#f5f7f3!important}
+.fresaSidebar .navSearchWrap{border-color:#84988d!important;background:#50675c!important;color:#eef3ed!important}
+.fresaSidebar .navSearchWrap .navSvg{color:#e1e9e2!important}
+.fresaSidebar .navSearchInput{color:#fff!important}
+.fresaSidebar .navSearchInput::placeholder{color:#dce6de!important}
+.fresaSidebar .navSearchWrap:focus-within{border-color:#c5d2c6!important;background:#60776b!important}
+.fresaSidebar .navSearchWrap kbd{border-color:#8ba095!important;background:#71887b!important;color:#f7f9f5!important}
+.fresaSidebar .navSearchClear{color:#fff!important}
+.fresaSidebar .navSearchClear:hover{background:#7e9688!important}
+.fresaSidebar .reportSidebarSubnav{border-left-color:#a9b9ad!important}
+.fresaSidebar .reportSidebarSubnav a{color:#edf2ed!important}
+.fresaSidebar .reportSidebarSubnav a:hover{background:#71887b!important;color:#fff!important}
+.fresaSidebar .reportSidebarSubnav .navNoMatches,.fresaSidebar .navNoResults{color:#edf2ed!important}
+@media(max-width:680px){
+ .fresaSidebar .reportSidebarSubnav{border-color:#91a69a!important;background:#50675c!important}
+}
