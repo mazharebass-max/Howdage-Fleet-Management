@@ -171,3 +171,20 @@ tbody tr:hover{background:#fafcfd}
  .welcomeRow{align-items:flex-start;flex-direction:column}
  .panel{padding:14px!important}
 }
+
+
+/* Driver commission workspace */
+.commissionPanel{margin-bottom:17px}
+.commissionStats>div{min-width:0}
+.commissionStats b{font-size:20px;overflow-wrap:anywhere}
+.commissionActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.commissionForm{display:flex;flex-direction:column;gap:11px;padding:16px;background:#f8fafb;border:1px solid #e6edf2;border-radius:6px}
+.commissionForm h3{margin:0;color:#2c4b63;font-size:13px}
+.commissionForm p{margin:-5px 0 2px;color:#81919e;font-size:11px;line-height:1.45}
+.commissionForm .field{display:flex;flex-direction:column;gap:5px;color:#526b7e;font-size:11px;font-weight:600}
+.commissionForm input,.commissionForm select{width:100%;min-height:36px;padding:8px 10px;border:1px solid #d9e2e9;border-radius:5px;background:#fff;color:#344e62;font:12px Calibri,"Segoe UI",Arial,sans-serif}
+.commissionForm .primaryBtn{align-self:flex-start;min-height:35px}
+.commissionHint,.commissionPermission{margin-top:12px;padding:10px 12px;border:1px solid #e5edf3;border-radius:5px;background:#f6f9fb;color:#718596;font-size:11px}
+.commissionMessage{margin-top:12px}
+.commissionSub{display:block;margin-top:3px;color:#8393a0;font-size:10px}
+@media(max-width:760px){.commissionActions{grid-template-columns:minmax(0,1fr)}.commissionStats b{font-size:18px}}
