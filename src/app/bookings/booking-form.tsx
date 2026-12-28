@@ -65,7 +65,7 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
     <div className="formGrid">
       <label className="field">Customer charge / revenue (SAR)<input name="revenue" type="number" min="0" step="0.01" placeholder="0.00"/></label>
       <label className="field">Estimated operating cost (SAR)<input name="estimatedCost" type="number" min="0" step="0.01" placeholder="0.00"/></label>
-      <label className="field">Driver commission (SAR)<input name="driverCommissionAmount" type="number" value={driverId ? driverCommissionAmount : ""} readOnly placeholder="Auto-calculated from route" /><span className="fieldHint">{!driverId ? "Select a driver to calculate commission." : driverCommissionAmount ? "Automatically calculated from the selected route." : "No commission rule matches this route."}</span></label>
+      <label className="field">Driver commission (SAR)<input name="driverCommissionAmount" type="number" value={driverCommissionAmount} readOnly placeholder="Auto-calculated from route" /><span className="fieldHint">{driverCommissionAmount ? "Automatically calculated from the selected route." : "Enter a supported route to calculate commission."}</span></label>
       <label className="field full">Trip notes<textarea name="notes" rows={3} placeholder="Special instructions, luggage, waiting time, etc."/></label>
     </div>
     {error && <div className="formAlert errorAlert">{error}</div>}
