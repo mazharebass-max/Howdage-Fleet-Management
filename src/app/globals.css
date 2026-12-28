@@ -156,3 +156,31 @@ button,.primaryBtn,.formActions button,.modalClose,.logoutBtn{font-family:Calibr
 .modalClose:hover{background:#eaf3fb;border-color:#bfd6e9;color:#1769aa}
 .navItem{transition:background-color .15s ease,color .15s ease}
 .field input,.field select,.field textarea,.journalLines input,.journalLines select{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+
+/* Vehicle tracking dashboard */
+.trackingContent{max-width:1600px}
+.trackingStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 17px}
+.trackingStats>article{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #e2e7e3;border-radius:7px;padding:16px}
+.trackingStatIcon{width:37px;height:37px;display:grid;place-items:center;border-radius:7px;background:#edf3ef;color:#477566;font-size:18px;flex-shrink:0}
+.trackingStatIcon.green{background:#eaf5ef;color:#36805b}.trackingStatIcon.amber{background:#fff5e6;color:#a8782c}
+.trackingStats small,.telematicsMetrics small{display:block;color:#819089;font-size:10px}
+.trackingStats b{display:block;color:#263a34;font-size:24px;margin:3px 0}
+.trackingStats em{display:block;color:#a0aaa5;font-size:9px;font-style:normal}
+.trackingGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:16px;margin-bottom:17px}
+.trackingMapPanel,.telematicsPanel{min-width:0}
+.connectionBadge{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #f0dfbd;background:#fff9ed;border-radius:5px;color:#926b2b;font-size:9px;font-weight:700;white-space:nowrap}
+.connectionBadge i{width:6px;height:6px;border-radius:50%;background:#d49a36}
+.mapFrame{height:330px;position:relative;overflow:hidden;border:1px solid #e5eae6;border-radius:6px;background:#e8eeea}
+.mapFrame iframe{width:100%;height:100%;border:0;display:block;filter:saturate(.72)}
+.mapOverlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;flex-direction:column;gap:7px;width:min(300px,80%);padding:17px;background:rgba(255,255,255,.95);border:1px solid #e1e8e3;border-radius:8px;text-align:center;box-shadow:0 5px 18px rgba(30,55,43,.09)}
+.mapPin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#edf4ef;color:#3c765f;font-size:22px}
+.mapOverlay b{font-size:11px;color:#34483f}.mapOverlay small{font-size:9px;line-height:1.5;color:#829089}
+.mapLegend{display:flex;gap:19px;padding-top:12px}.mapLegend span{display:flex;align-items:center;gap:6px;color:#7b8982;font-size:9px}.mapLegend i{width:7px;height:7px;border-radius:50%;display:inline-block}.legendGreen{background:#39a06c}.legendBlue{background:#4c89b8}.legendAmber{background:#d49a36}
+.telematicsEmpty{padding:24px 12px;text-align:center;border:1px dashed #dce5df;border-radius:6px;background:#fafcfb}
+.telematicsEmpty>span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;margin:0 auto 9px;background:#edf3ef;color:#4b7968;font-size:18px}
+.telematicsEmpty b{display:block;font-size:11px;color:#40554b}.telematicsEmpty p{max-width:260px;margin:7px auto 0;color:#8b9991;font-size:9px;line-height:1.6}
+.telematicsMetrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#edf1ed;border:1px solid #edf1ed;margin-top:13px}
+.telematicsMetrics>div{padding:12px;background:#fff}.telematicsMetrics b{display:block;font-size:17px;color:#30463b;margin-top:5px}
+.trackingFleetPanel{margin-bottom:16px}
+@media(max-width:1050px){.trackingStats{grid-template-columns:repeat(2,minmax(0,1fr))}.trackingGrid{grid-template-columns:1fr}}
+@media(max-width:680px){.trackingStats{gap:8px}.trackingStats>article{padding:12px}.trackingStats b{font-size:20px}.mapFrame{height:260px}.panelHead{gap:8px}.connectionBadge{font-size:8px}}
