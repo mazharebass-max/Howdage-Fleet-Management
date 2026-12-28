@@ -240,3 +240,18 @@ button,.primaryBtn,.formActions button,.modalClose,.logoutBtn{font-family:Calibr
 .reportSection{scroll-margin-top:18px}
 @media(max-width:900px){.reportCatalogueGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.reportCatalogueGrid{grid-template-columns:1fr}}
+
+
+/* Expandable reports: keep every report in the Reports page, never a modal */
+.reportInstruction{margin:0 0 13px;padding:12px 15px;background:#f3f8fd;border:1px solid #dfeaf4;border-radius:6px;color:#60768b;font-size:12px}
+.reportDropdown{padding:0;overflow:hidden}
+.reportDropdown>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 19px;cursor:pointer;background:#fff;color:#29435d}
+.reportDropdown>summary::-webkit-details-marker{display:none}
+.reportDropdown>summary:hover{background:#f7fbff}
+.reportDropdown>summary b{display:block;font-size:14px;color:#29435d}
+.reportDropdown>summary small{display:block;margin-top:5px;color:#7b8da0;font-size:11px;font-weight:400}
+.reportDropdownHint{flex:0 0 auto;color:#1769aa;font-size:11px;font-weight:700}
+.reportDropdown[open]>summary{border-bottom:1px solid #e6edf4;background:#f8fbfe}
+.reportDropdown[open]>.tableWrap,.reportDropdown[open]>.snapshotNote,.reportDropdown[open]>.emptyState{margin:14px 18px}
+.reportDropdown[open]>.snapshotNote{margin-top:12px;margin-bottom:16px}
+@media(max-width:620px){.reportDropdown>summary{padding:14px;align-items:flex-start}.reportDropdownHint{font-size:10px}}
