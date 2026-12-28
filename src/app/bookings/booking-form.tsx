@@ -41,18 +41,21 @@ export default function BookingForm({ customers, vehicles, drivers }: { customer
       if (!response.ok) throw new Error(result.error || "Booking could not be saved.");
       setSuccess(`Booking ${result.booking.reference} created successfully.`);
       formElement.reset();
+      setDriverId("");
+      setOrigin("");
+      setDestination("");
       router.refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Booking could not be saved."); }
     finally { setBusy(false); }
   }
-  return <form className="bookingForm" onSubmit={submit}>
+  return <form className="bookingForm" lang="en-US" onSubmit={submit}>
     <div className="formSectionTitle">Trip details</div>
     <div className="formGrid">
       <label className="field full">Customer <select name="customerId" required defaultValue=""><option value="" disabled>Select customer</option>{customers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label className="field">Pickup location<input name="origin" required placeholder="e.g. Jeddah Airport" value={origin} onChange={e=>setOrigin(e.target.value)}/></label>
       <label className="field">Destination<input name="destination" required placeholder="e.g. Makkah Hotel" value={destination} onChange={e=>setDestination(e.target.value)}/></label>
-      <label className="field">Pickup date & time<input name="pickupAt" type="datetime-local" required/></label>
-      <label className="field">Return date & time <span className="optionalLabel">Optional</span><input name="returnAt" type="datetime-local"/></label>
+      <label className="field">Pickup date & time<input name="pickupAt" type="datetime-local" lang="en-US" required/></label>
+      <label className="field">Return date & time <span className="optionalLabel">Optional</span><input name="returnAt" type="datetime-local" lang="en-US"/></label>
       <label className="field">Passengers<input name="passengers" type="number" min="1" max="200" defaultValue="1" required/></label>
       <label className="field">Booking status<select name="status" defaultValue="DRAFT"><option value="DRAFT">Draft</option><option value="CONFIRMED">Confirmed</option></select></label>
     </div>
