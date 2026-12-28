@@ -1,0 +1,148 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type BookingRow = {
+  id: string; reference: string; customer: string; vehicle: string; vehicleType: string;
+  driver: string; origin: string; destination: string; pickupAt: string; returnAt: string | null;
+  status: string; passengers: number; revenue: number; actualCost: number | null; estimatedCost: number | null;
+};
+type Props = { rows: BookingRow[]; generatedAt: string };
+type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips";
+const fmt = (n: number) => "SAR " + n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const shortMoney = (n: number) => n >= 1000000 ? "SAR " + (n/1000000).toFixed(1) + "m" : n >= 1000 ? "SAR " + (n/1000).toFixed(1) + "k" : fmt(n);
+const dateText = (s: string) => new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric"}).format(new Date(s));
+const csvCell = (v: unknown) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
+
+export default function ReportCenter({ rows, generatedAt }: Props) {
+  const [report, setReport] = useState<ReportKey>("overview");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [vehicle, setVehicle] = useState("all");
+  const [driver, setDriver] = useState("all");
+  const [status, setStatus] = useState("COMPLETED");
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const vehicles = useMemo(() => [...new Set(rows.map(r=>r.vehicle).filter(v=>v && v!=="Not assigned"))].sort(),[rows]);
+  const drivers = useMemo(() => [...new Set(rows.map(r=>r.driver).filter(v=>v && v!=="Not assigned"))].sort(),[rows]);
+  const filtered = useMemo(() => rows.filter(r => {
+    const d = new Date(r.pickupAt);
+    if (from && d < new Date(from+"T00:00:00")) return false;
+    if (to && d > new Date(to+"T23:59:59")) return false;
+    if (vehicle!=="all" && r.vehicle!==vehicle) return false;
+    if (driver!=="all" && r.driver!==driver) return false;
+    if (status!=="ALL" && r.status!==status) return false;
+    const q=search.trim().toLowerCase();
+    if(q && ![r.reference,r.customer,r.vehicle,r.driver,r.origin,r.destination].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  }),[rows,from,to,vehicle,driver,status,search]);
+
+  const completed = filtered.filter(r=>r.status==="COMPLETED");
+  const income = completed.reduce((s,r)=>s+r.revenue,0);
+  const actual = completed.reduce((s,r)=>s+(r.actualCost??0),0);
+  const estimated = completed.reduce((s,r)=>s+(r.estimatedCost??0),0);
+  const actualCoverage = completed.filter(r=>r.actualCost!==null).length;
+  const netKnown = completed.length>0 && actualCoverage===completed.length;
+  const net = income-actual;
+  const margin = income>0 ? (net/income)*100 : 0;
+
+  const aggregate = (key:"vehicle"|"driver"|"customer") => {
+    const map = new Map<string,{name:string;trips:number;income:number;actual:number;estimated:number;actualCount:number}>();
+    completed.forEach(r=>{
+      const name=r[key] || "Not assigned";
+      const x=map.get(name)||{name,trips:0,income:0,actual:0,estimated:0,actualCount:0};
+      x.trips++;x.income+=r.revenue;x.estimated+=r.estimatedCost??0;
+      if(r.actualCost!==null){x.actual+=r.actualCost;x.actualCount++;}
+      map.set(name,x);
+    });
+    return [...map.values()].sort((a,b)=>b.income-a.income);
+  };
+  const vehicleRows=aggregate("vehicle"), driverRows=aggregate("driver"), customerRows=aggregate("customer");
+  const monthRows = (() => {
+    const map=new Map<string,{month:string;income:number;expense:number;trips:number}>();
+    completed.forEach(r=>{const d=new Date(r.pickupAt);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");const x=map.get(key)||{month:d.toLocaleDateString("en-GB",{month:"short",year:"2-digit"}),income:0,expense:0,trips:0};x.income+=r.revenue;x.expense+=r.actualCost??0;x.trips++;map.set(key,x);});
+    return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-8).map(x=>x[1]);
+  })();
+  const maxMonth=Math.max(1,...monthRows.map(x=>x.income));
+  const maxVehicle=Math.max(1,...vehicleRows.slice(0,6).map(x=>x.income));
+
+  const exportRows = () => {
+    let header:string[]=[];let data:string[][]=[];
+    if(report==="vehicle"||report==="driver"||report==="customer"){
+      const arr=report==="vehicle"?vehicleRows:report==="driver"?driverRows:customerRows;
+      header=[report.toUpperCase(),"TRIPS","REVENUE","ACTUAL EXPENSE","ESTIMATED EXPENSE","ACTUAL NET"];
+      data=arr.map(x=>[x.name,String(x.trips),x.income.toFixed(2),x.actual.toFixed(2),x.estimated.toFixed(2),x.actualCount===x.trips?(x.income-x.actual).toFixed(2):"Incomplete cost data"]);
+    } else {
+      header=["REFERENCE","CUSTOMER","VEHICLE","DRIVER","ORIGIN","DESTINATION","PICKUP DATE","STATUS","PASSENGERS","REVENUE","ACTUAL COST","ESTIMATED COST"];
+      data=filtered.map(r=>[r.reference,r.customer,r.vehicle,r.driver,r.origin,r.destination,dateText(r.pickupAt),r.status,String(r.passengers),r.revenue.toFixed(2),r.actualCost?.toFixed(2)??"",r.estimatedCost?.toFixed(2)??""]);
+    }
+    const csv=[header,...data].map(row=>row.map(csvCell).join(",")).join("\r\n");
+    const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="howdage-"+report+"-report.csv";a.click();URL.revokeObjectURL(url);
+  };
+  const nav: {key:ReportKey;label:string;group:string;icon:string}[]=[
+    {key:"overview",label:"Management overview",group:"DASHBOARDS",icon:"▦"},
+    {key:"vehicle",label:"Vehicle profitability",group:"FLEET REPORTS",icon:"▣"},
+    {key:"driver",label:"Driver performance",group:"FLEET REPORTS",icon:"♙"},
+    {key:"customer",label:"Customer revenue",group:"COMMERCIAL",icon:"♧"},
+    {key:"trips",label:"Trip register",group:"OPERATIONS",icon:"▤"},
+  ];
+  const activeLabel=nav.find(n=>n.key===report)?.label||"Reports";
+  const setRange=(days:number)=>{const end=new Date();const start=new Date();start.setDate(end.getDate()-days);setFrom(start.toISOString().slice(0,10));setTo(end.toISOString().slice(0,10));};
+
+  return <div className="reportCenter">
+    <div className="reportTopHeading">
+      <div><div className="reportEyebrow">HOWDAGE BUSINESS INTELLIGENCE</div><h1>Reports & Analytics</h1><p>Operational and financial performance across your transport business.</p></div>
+      <div className="reportActions"><span className="reportRefresh">● Live database data</span><button className="reportActionBtn secondary" onClick={()=>window.print()}>⇩　Print</button><button className="reportActionBtn" onClick={exportRows}>↓　Export CSV</button></div>
+    </div>
+    <div className="reportWorkspace">
+      <aside className="reportRail">
+        <div className="reportRailTitle">REPORT LIBRARY</div>
+        {["DASHBOARDS","FLEET REPORTS","COMMERCIAL","OPERATIONS"].map(group=><div className="reportNavGroup" key={group}><div className="reportNavGroupTitle">{group}</div>{nav.filter(n=>n.group===group).map(n=><button key={n.key} className={"reportNavButton "+(report===n.key?"selected":"")} onClick={()=>{setReport(n.key);setExpanded(null);}}><span className="reportNavIcon">{n.icon}</span>{n.label}{report===n.key&&<span className="reportNavCurrent">›</span>}</button>)}</div>)}
+        <div className="reportRailFoot"><b>Report data</b><span>Booking records · SAR</span><span>Updated {new Date(generatedAt).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
+      </aside>
+      <section className="reportMain">
+        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
+        <div className="reportFilterBar">
+          <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
+          <label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
+          <label>Vehicle<select value={vehicle} onChange={e=>setVehicle(e.target.value)}><option value="all">All vehicles</option>{vehicles.map(v=><option key={v}>{v}</option>)}</select></label>
+          <label>Driver<select value={driver} onChange={e=>setDriver(e.target.value)}><option value="all">All drivers</option>{drivers.map(v=><option key={v}>{v}</option>)}</select></label>
+          <label>Status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="COMPLETED">Completed</option><option value="ALL">All statuses</option><option value="CONFIRMED">Confirmed</option><option value="DISPATCHED">Dispatched</option><option value="DRAFT">Draft</option><option value="CANCELLED">Cancelled</option></select></label>
+          <button className="reportReset" onClick={()=>{setFrom("");setTo("");setVehicle("all");setDriver("all");setStatus("COMPLETED");setSearch("");}}>Reset</button>
+        </div>
+        <div className="reportQuickRanges"><span>Quick range</span><button onClick={()=>setRange(7)}>Last 7 days</button><button onClick={()=>setRange(30)}>Last 30 days</button><button onClick={()=>setRange(90)}>Last 90 days</button><button onClick={()=>{setFrom("");setTo("");}}>All time</button></div>
+        <div className="reportKpis">
+          <article><span className="reportKpiIcon blue">▤</span><div><small>Completed trips</small><strong>{completed.length.toLocaleString("en-SA")}</strong><em>In selected period</em></div></article>
+          <article><span className="reportKpiIcon green">↗</span><div><small>Trip revenue</small><strong>{shortMoney(income)}</strong><em>Completed bookings</em></div></article>
+          <article><span className="reportKpiIcon amber">↘</span><div><small>Actual trip costs</small><strong>{shortMoney(actual)}</strong><em>{actualCoverage} of {completed.length} costed</em></div></article>
+          <article><span className="reportKpiIcon violet">◈</span><div><small>Trip contribution</small><strong>{netKnown?shortMoney(net):"—"}</strong><em>{netKnown?margin.toFixed(1)+"% margin":"Actual cost data incomplete"}</em></div></article>
+        </div>
+        {report==="overview"&&<div className="reportAnalysisGrid">
+          <section className="reportCard reportChartCard"><div className="reportCardHead"><div><h3>Revenue trend</h3><p>Completed booking revenue by month</p></div><span>Last 8 active months</span></div>
+            {monthRows.length?<div className="reportBarChart">{monthRows.map(m=><div className="reportBarColumn" key={m.month}><div className="reportBarValue">{shortMoney(m.income)}</div><div className="reportBarTrack"><i style={{height:(m.income/maxMonth*100)+"%"}}/></div><small>{m.month}</small></div>)}</div>:<div className="reportEmpty">No completed booking data for this selection.</div>}
+          </section>
+          <section className="reportCard"><div className="reportCardHead"><div><h3>Top vehicles by revenue</h3><p>Highest earning assigned vehicles</p></div><button onClick={()=>setReport("vehicle")}>View report →</button></div>
+            {vehicleRows.slice(0,6).map(v=><div className="reportRankRow" key={v.name}><div><b>{v.name}</b><small>{v.trips} completed trips</small></div><div className="reportRankMetric"><strong>{shortMoney(v.income)}</strong><span><i style={{width:(v.income/maxVehicle*100)+"%"}}/></span></div></div>)}
+            {!vehicleRows.length&&<div className="reportEmpty">No vehicle data available.</div>}
+          </section>
+          <section className="reportCard reportWideCard"><div className="reportCardHead"><div><h3>Recent completed trips</h3><p>Latest activity in the selected reporting scope</p></div><button onClick={()=>setReport("trips")}>Open trip register →</button></div><BookingTable rows={completed.slice(0,7)} expanded={expanded} setExpanded={setExpanded}/></section>
+        </div>}
+        {report==="vehicle"&&<ReportAggregate rows={vehicleRows} label="Vehicle" expanded={expanded} setExpanded={setExpanded} />}
+        {report==="driver"&&<ReportAggregate rows={driverRows} label="Driver" expanded={expanded} setExpanded={setExpanded} />}
+        {report==="customer"&&<ReportAggregate rows={customerRows} label="Customer" expanded={expanded} setExpanded={setExpanded} />}
+        {report==="trips"&&<section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>Booking / trip register</h3><p>Transaction-level listing. Select a row to inspect its details.</p></div><span>{filtered.length} records</span></div><div className="reportSearch"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search reference, customer, vehicle, driver or route…"/></div><BookingTable rows={filtered} expanded={expanded} setExpanded={setExpanded}/></section>}
+        <div className="reportFootnote"><span>ⓘ</span><p><b>Data definitions:</b> Revenue comes from booking revenue. Actual and estimated costs are shown separately. Trip contribution is only calculated when every completed trip in the selection has an actual cost. General ledger expenses, fuel-card transactions, maintenance bills and driver commissions are not yet allocated to trips; they are not included in these figures.</p></div>
+      </section>
+    </div>
+  </div>;
+}
+
+function ReportAggregate({rows,label,expanded,setExpanded}:{rows:{name:string;trips:number;income:number;actual:number;estimated:number;actualCount:number}[];label:string;expanded:string|null;setExpanded:(v:string|null)=>void}){
+  const total=rows.reduce((s,r)=>s+r.income,0);
+  return <section className="reportCard reportTableCard"><div className="reportCardHead"><div><h3>{label} profitability analysis</h3><p>Ranked by booking revenue · completed trips only</p></div><span>{rows.length} {label.toLowerCase()} records</span></div><div className="reportTableWrap"><table className="reportTable"><thead><tr><th>{label.toUpperCase()}</th><th>TRIPS</th><th>REVENUE</th><th>ACTUAL COST</th><th>ESTIMATED COST</th><th>CONTRIBUTION</th><th>REVENUE SHARE</th></tr></thead><tbody>{rows.map(r=><tr key={r.name} onClick={()=>setExpanded(expanded===r.name?null:r.name)}><td><b>{r.name}</b></td><td>{r.trips}</td><td>{fmt(r.income)}</td><td>{fmt(r.actual)}</td><td>{fmt(r.estimated)}</td><td>{r.actualCount===r.trips?fmt(r.income-r.actual):<span className="reportIncomplete">Incomplete costs</span>}</td><td><div className="reportShare"><i style={{width:(total?r.income/total*100:0)+"%"}}/><span>{total?(r.income/total*100).toFixed(1):"0.0"}%</span></div></td></tr>)}</tbody><tfoot><tr><th>TOTAL</th><th>{rows.reduce((s,r)=>s+r.trips,0)}</th><th>{fmt(total)}</th><th>{fmt(rows.reduce((s,r)=>s+r.actual,0))}</th><th>{fmt(rows.reduce((s,r)=>s+r.estimated,0))}</th><th>—</th><th>100%</th></tr></tfoot></table></div>{!rows.length&&<div className="reportEmpty">No {label.toLowerCase()} results for the selected filters.</div>}<div className="reportTableHint">Click any row to select it. Use Export CSV to download this report.</div></section>;
+}
+function BookingTable({rows,expanded,setExpanded}:{rows:BookingRow[];expanded:string|null;setExpanded:(v:string|null)=>void}){
+  return <div className="reportTableWrap"><table className="reportTable"><thead><tr><th>REFERENCE</th><th>CUSTOMER</th><th>VEHICLE / DRIVER</th><th>ROUTE</th><th>PICKUP</th><th>REVENUE</th><th>STATUS</th></tr></thead><tbody>{rows.map(r=><><tr key={r.id} className="reportClickableRow" onClick={()=>setExpanded(expanded===r.id?null:r.id)}><td><b className="reportRef">{r.reference}</b></td><td>{r.customer}</td><td>{r.vehicle}<small className="reportCellSub">{r.driver}</small></td><td>{r.origin} → {r.destination}</td><td>{dateText(r.pickupAt)}</td><td>{fmt(r.revenue)}</td><td><span className={"reportStatus "+r.status.toLowerCase()}>{r.status}</span></td></tr>{expanded===r.id&&<tr key={r.id+"-detail"}><td colSpan={7}><div className="reportTripDetail"><span><small>Booking reference</small><b>{r.reference}</b></span><span><small>Passengers</small><b>{r.passengers}</b></span><span><small>Actual cost</small><b>{r.actualCost===null?"Not recorded":fmt(r.actualCost)}</b></span><span><small>Estimated cost</small><b>{r.estimatedCost===null?"Not recorded":fmt(r.estimatedCost)}</b></span><span><small>Return date</small><b>{r.returnAt?dateText(r.returnAt):"Not set"}</b></span></div></td></tr>}</>)}</tbody></table>{!rows.length&&<div className="reportEmpty">No booking records match these filters.</div>}</div>;
+}
