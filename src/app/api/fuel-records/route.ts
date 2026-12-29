@@ -20,12 +20,13 @@ export async function POST(request: NextRequest) {
     const booking = await prisma.booking.findUnique({ where: { id: bookingId }, select: { id: true, reference: true } });
     if (!booking) return NextResponse.json({ error: "The selected booking was not found." }, { status: 404 });
 
-    const estimatedDistanceKm = optionalNumber(body.estimatedDistanceKm);
-    const fuelEfficiencyKmPerLitre = optionalNumber(body.fuelEfficiencyKmPerLitre);
-    const fuelPricePerLitre = optionalNumber(body.fuelPricePerLitre);
-    const actualDistanceKm = optionalNumber(body.actualDistanceKm);
-    const actualLitres = optionalNumber(body.actualLitres);
-    const suppliedActualCost = optionalNumber(body.actualCost);
+    const existing = await prisma.tripFuelRecord.findUnique({ where: { bookingId } });
+    const estimatedDistanceKm = optionalNumber(body.estimatedDistanceKm) ?? existing?.estimatedDistanceKm ?? null;
+    const fuelEfficiencyKmPerLitre = optionalNumber(body.fuelEfficiencyKmPerLitre) ?? existing?.fuelEfficiencyKmPerLitre ?? null;
+    const fuelPricePerLitre = optionalNumber(body.fuelPricePerLitre) ?? (existing?.fuelPricePerLitre === null || existing?.fuelPricePerLitre === undefined ? null : Number(existing.fuelPricePerLitre));
+    const actualDistanceKm = optionalNumber(body.actualDistanceKm) ?? existing?.actualDistanceKm ?? null;
+    const actualLitres = optionalNumber(body.actualLitres) ?? existing?.actualLitres ?? null;
+    const suppliedActualCost = optionalNumber(body.actualCost) ?? (existing?.actualCost === null || existing?.actualCost === undefined ? null : Number(existing.actualCost));
     if (estimatedDistanceKm !== null && estimatedDistanceKm <= 0) return NextResponse.json({ error: "Estimated distance must be greater than zero." }, { status: 400 });
     if (fuelEfficiencyKmPerLitre !== null && fuelEfficiencyKmPerLitre <= 0) return NextResponse.json({ error: "Fuel efficiency must be greater than zero." }, { status: 400 });
     if (fuelPricePerLitre !== null && fuelPricePerLitre <= 0) return NextResponse.json({ error: "Fuel price must be greater than zero." }, { status: 400 });
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
     const estimatedLitres = estimatedDistanceKm !== null && fuelEfficiencyKmPerLitre !== null ? estimatedDistanceKm / fuelEfficiencyKmPerLitre : null;
     const estimatedCost = estimatedLitres !== null && fuelPricePerLitre !== null ? estimatedLitres * fuelPricePerLitre : null;
     const actualCost = suppliedActualCost ?? (actualLitres !== null && fuelPricePerLitre !== null ? actualLitres * fuelPricePerLitre : null);
-    const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : null;
+    const notes = typeof body.notes === "string" && body.notes.trim() ? body.notes.trim().slice(0, 1000) : existing?.notes ?? null;
 
     const record = await prisma.tripFuelRecord.upsert({
       where: { bookingId },
