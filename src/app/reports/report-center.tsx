@@ -13,7 +13,7 @@ type FleetVehicle = { id:string; registration:string; type:string; capacity:numb
 type CashBookRow={id:string;date:string;reference:string;description:string;cashAccountCode:string;cashAccountName:string;debit:number;credit:number;counterAccounts:string};
 type LedgerRow={id:string;date:string;reference:string;description:string;lineDescription:string;accountId:string;accountCode:string;accountName:string;accountType:string;debit:number;credit:number};
 type FuelRow={id:string;bookingId:string;bookingReference:string;customer:string;vehicle:string;driver:string;tripDate:string;origin:string;destination:string;estimatedDistanceKm:number|null;fuelEfficiencyKmPerLitre:number|null;fuelPricePerLitre:number|null;estimatedLitres:number|null;estimatedCost:number|null;actualDistanceKm:number|null;actualLitres:number|null;actualCost:number|null;source:string};
-type FuelBooking={id:string;reference:string;vehicle:string;driver:string;pickupAt:string;status:string};
+type FuelBooking={id:string;reference:string;vehicle:string;driver:string;pickupAt:string;status:string;mapTotalDistanceKm:number|null};
 type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; fleetVehicles: FleetVehicle[]; cashBookRows:CashBookRow[]; ledgerRows:LedgerRow[]; customerNames:string[]; fuelRows:FuelRow[]; fuelBookings:FuelBooking[]; generatedAt: string };
 type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions" | "dayplan" | "cashbook" | "ledger" | "fuel";
 const fmt = (n: number) => "SAR " + n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
