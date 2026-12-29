@@ -33,6 +33,9 @@ const schema = z.object({
   revenue: z.string().optional().or(z.literal("")),
   estimatedCost: z.string().optional().or(z.literal("")),
   driverCommissionAmount: z.string().optional().or(z.literal("")),
+  mapTotalDistanceKm: z.string().optional().or(z.literal("")),
+  mapTotalDurationMinutes: z.string().optional().or(z.literal("")),
+  mapRouteJson: z.string().optional().or(z.literal("")),
   notes: z.string().max(2000).optional(),
   status: z.enum(["DRAFT", "CONFIRMED"]).default("DRAFT")
 });
@@ -55,6 +58,11 @@ export async function POST(request: NextRequest) {
       if (data.passengers > vehicle.capacity) return NextResponse.json({ error: `Passenger count exceeds vehicle capacity (${vehicle.capacity}).` }, { status: 400 });
     }
     const calculatedCommission = calculateDriverCommission(data.origin, data.destination);
+    const mapDistance = data.mapTotalDistanceKm ? Number(data.mapTotalDistanceKm) : null;
+    const mapDuration = data.mapTotalDurationMinutes ? Number(data.mapTotalDurationMinutes) : null;
+    if ((mapDistance !== null && (!Number.isFinite(mapDistance) || mapDistance <= 0)) || (mapDuration !== null && (!Number.isFinite(mapDuration) || mapDuration <= 0))) return NextResponse.json({ error: "Invalid Google Maps route estimate." }, { status: 400 });
+    let mapRoute: Prisma.InputJsonValue | undefined;
+    if (data.mapRouteJson) { try { mapRoute = JSON.parse(data.mapRouteJson) as Prisma.InputJsonValue; } catch { return NextResponse.json({ error: "Invalid route details. Recalculate the map route." }, { status: 400 }); } }
     if (data.driverId) {
       const driver = await prisma.driver.findFirst({ where: { id: data.driverId, active: true } });
       if (!driver) return NextResponse.json({ error: "The selected driver is not active." }, { status: 400 });
@@ -78,7 +86,7 @@ export async function POST(request: NextRequest) {
         reference, customerId: data.customerId, origin: data.origin, destination: data.destination,
         pickupAt, returnAt, passengers: data.passengers, vehicleId: data.vehicleId || null,
         driverId: data.driverId || null, revenue: data.revenue ? data.revenue : null,
-        estimatedCost: data.estimatedCost ? data.estimatedCost : null, notes: data.notes || null, status: data.status
+        estimatedCost: data.estimatedCost ? data.estimatedCost : null, mapTotalDistanceKm: mapDistance, mapTotalDurationMinutes: mapDuration, ...(mapRoute ? { mapRouteJson: mapRoute } : {}), notes: data.notes || null, status: data.status
       }, include: { customer: true, vehicle: true, driver: true } });
       if (calculatedCommission > 0 && created.driverId) {
         const commissionReference = "DC-" + new Date().toISOString().slice(0,10).replaceAll("-", "") + "-" + crypto.randomUUID().slice(0,6).toUpperCase();
