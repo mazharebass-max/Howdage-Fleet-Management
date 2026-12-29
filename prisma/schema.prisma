@@ -31,6 +31,15 @@ enum BookingStatus {
   COMPLETED
   CANCELLED
 }
+enum TripWorkflowStage {
+  PLANNED
+  VEHICLE_DEPARTED
+  AT_PICKUP
+  PASSENGER_ONBOARD
+  PASSENGER_DROPPED
+  RETURNING
+  RETURNED_TO_STATION
+}
 model User {
   id String @id @default(cuid())
   name String
@@ -89,6 +98,17 @@ model Booking {
   returnAt DateTime?
   passengers Int @default(1)
   status BookingStatus @default(DRAFT)
+  workflowStage TripWorkflowStage @default(PLANNED)
+  vehicleDepartedAt DateTime?
+  pickupArrivedAt DateTime?
+  passengerBoardedAt DateTime?
+  passengerDroppedAt DateTime?
+  returnStartedAt DateTime?
+  stationReturnedAt DateTime?
+  startOdometer Float?
+  pickupOdometer Float?
+  dropoffOdometer Float?
+  endOdometer Float?
   notes String?
   estimatedCost Decimal? @db.Decimal(12,2)
   actualCost Decimal? @db.Decimal(12,2)
