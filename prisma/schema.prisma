@@ -98,6 +98,7 @@ model Booking {
   driver Driver? @relation(fields: [driverId], references: [id])
   commission DriverCommission?
   invoice SalesInvoice?
+  fuelRecord TripFuelRecord?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([pickupAt, status])
