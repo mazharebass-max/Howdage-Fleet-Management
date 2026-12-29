@@ -31,7 +31,7 @@ export async function POST(request: NextRequest,{params}:{params:Promise<{id:str
       if(requested==="VEHICLE_DEPARTED"&&!booking.driverId) throw new Error("Assign a driver before dispatching the vehicle.");
       const data:Record<string,unknown>={workflowStage:requested};
       if(requested==="VEHICLE_DEPARTED") data.status="DISPATCHED";
-      data[timestampField[requested]]=new Date();
+      if(requested!=="PLANNED") data[timestampField[requested]]=new Date();
       if(odometer!==null){
         const odometerField:Partial<Record<Stage,string>>={VEHICLE_DEPARTED:"startOdometer",AT_PICKUP:"pickupOdometer",PASSENGER_DROPPED:"dropoffOdometer",RETURNED_TO_STATION:"endOdometer"};
         const field=odometerField[requested]; if(field)data[field]=odometer;
