@@ -109,6 +109,9 @@ model Booking {
   pickupOdometer Float?
   dropoffOdometer Float?
   endOdometer Float?
+  mapTotalDistanceKm Float?
+  mapTotalDurationMinutes Float?
+  mapRouteJson Json?
   notes String?
   estimatedCost Decimal? @db.Decimal(12,2)
   actualCost Decimal? @db.Decimal(12,2)
