@@ -25,7 +25,7 @@ export default async function ReportsPage() {
   const commissionRows = commissionRecords.map(c => ({ id:c.id, reference:c.reference, bookingReference:c.booking.reference, customer:c.booking.customer?.name || "Unknown customer", driver:c.driver.name, tripDate:c.booking.pickupAt.toISOString(), amount:Number(c.amount), paid:c.payments.reduce((sum,p)=>sum+Number(p.amount),0), status:c.status }));
 
   const fuelRows = fuelRecordsRaw.map(f => ({ id:f.id, bookingId:f.bookingId, bookingReference:f.booking.reference, customer:f.booking.customer?.name || "Unknown customer", vehicle:f.booking.vehicle?.registration || "Not assigned", driver:f.booking.driver?.name || "Not assigned", tripDate:f.booking.pickupAt.toISOString(), origin:f.booking.origin, destination:f.booking.destination, estimatedDistanceKm:f.estimatedDistanceKm, fuelEfficiencyKmPerLitre:f.fuelEfficiencyKmPerLitre, fuelPricePerLitre:f.fuelPricePerLitre===null?null:Number(f.fuelPricePerLitre), estimatedLitres:f.estimatedLitres, estimatedCost:f.estimatedCost===null?null:Number(f.estimatedCost), actualDistanceKm:f.actualDistanceKm, actualLitres:f.actualLitres, actualCost:f.actualCost===null?null:Number(f.actualCost), source:f.source }));
-  const fuelBookings = bookings.map(b=>({ id:b.id, reference:b.reference, vehicle:b.vehicle?.registration||"Not assigned", driver:b.driver?.name||"Not assigned", pickupAt:b.pickupAt.toISOString(), status:b.status }));
+  const fuelBookings = bookings.map(b=>({ id:b.id, reference:b.reference, vehicle:b.vehicle?.registration||"Not assigned", driver:b.driver?.name||"Not assigned", pickupAt:b.pickupAt.toISOString(), status:b.status, mapTotalDistanceKm:b.mapTotalDistanceKm }));
 
   const rows = bookings.map((b) => ({
     id: b.id,
