@@ -25,8 +25,23 @@ export async function POST(request:NextRequest){
   const body=await request.json();const pickup=String(body.origin||"").trim(),destination=String(body.destination||"").trim(),when=new Date(body.departureAt);
   if(pickup.length<3||destination.length<3||!Number.isFinite(when.getTime()))return NextResponse.json({error:"Enter valid pickup, destination and pickup date/time."},{status:400});
   const definitions=[{label:"Station to pickup (empty vehicle)",origin:station,destination:pickup},{label:"Pickup to passenger destination",origin:pickup,destination},{label:"Passenger destination to station (empty return)",origin:destination,destination:station}];
-  const legs:RouteLeg[]=[];let departure=when;
-  for(const item of definitions){
+  const legs:RouteLeg[]=[];
+  // The form's pickupAt is the passenger pickup appointment, not the vehicle's station departure.
+  // Estimate the empty approach first, then back-calculate when the vehicle must leave the station.
+  const preliminaryDeparture=new Date(when.getTime()-60*60000);
+  const preliminary=await route(definitions[0].origin,definitions[0].destination,preliminaryDeparture,key);
+  let stationDeparture=new Date(when.getTime()-preliminary.durationMinutes*60000);
+  let first=await route(definitions[0].origin,definitions[0].destination,stationDeparture,key);
+  // Reconcile the traffic-aware arrival with the booked pickup time; any early arrival is treated as waiting time.
+  let firstArrival=new Date(stationDeparture.getTime()+first.durationMinutes*60000);
+  if(Math.abs(firstArrival.getTime()-when.getTime())>120000){
+   stationDeparture=new Date(when.getTime()-first.durationMinutes*60000);
+   first=await route(definitions[0].origin,definitions[0].destination,stationDeparture,key);
+   firstArrival=new Date(stationDeparture.getTime()+first.durationMinutes*60000);
+  }
+  legs.push({...definitions[0],...first,departureAt:stationDeparture.toISOString(),arrivalAt:firstArrival.toISOString(),trafficAware:true});
+  let departure=firstArrival>when?firstArrival:when;
+  for(const item of definitions.slice(1)){
    const result=await route(item.origin,item.destination,departure,key);
    const arrival=new Date(departure.getTime()+result.durationMinutes*60000);
    legs.push({...item,...result,departureAt:departure.toISOString(),arrivalAt:arrival.toISOString(),trafficAware:true});
