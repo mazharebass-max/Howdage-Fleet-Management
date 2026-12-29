@@ -11,10 +11,10 @@ export default async function ReportsPage() {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [bookings, fleetVehicles] = await Promise.all([prisma.booking.findMany({
+  const [bookings, fleetVehicles, fuelRecordsRaw] = await Promise.all([prisma.booking.findMany({
     orderBy: { pickupAt: "desc" },
     include: { vehicle: true, driver: true, customer: true }
-  }), prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, select: { id: true, registration: true, type: true, capacity: true } })]);
+  }), prisma.vehicle.findMany({ where: { active: true }, orderBy: { registration: "asc" }, select: { id: true, registration: true, type: true, capacity: true } }), prisma.tripFuelRecord.findMany({ orderBy: { createdAt: "desc" }, include: { booking: { include: { customer: true, vehicle: true, driver: true } } } })]);
 
   const cashLines = await prisma.journalLine.findMany({where:{journalEntry:{status:"POSTED"},account:{code:{in:["1000","1010"]}}},include:{account:true,journalEntry:{include:{lines:{include:{account:true}}}}},orderBy:{journalEntry:{entryDate:"asc"}}});
   const ledgerLinesRaw = await prisma.journalLine.findMany({where:{journalEntry:{status:"POSTED"}},include:{account:true,journalEntry:true},orderBy:[{journalEntry:{entryDate:"asc"}},{id:"asc"}]});
@@ -23,6 +23,9 @@ export default async function ReportsPage() {
   const cashBookRows = cashLines.map(line=>({id:line.id,date:line.journalEntry.entryDate.toISOString(),reference:line.journalEntry.reference,description:line.journalEntry.description,cashAccountCode:line.account.code,cashAccountName:line.account.name,debit:Number(line.debit),credit:Number(line.credit),counterAccounts:line.journalEntry.lines.filter(other=>other.id!==line.id).map(other=>other.account.code+" · "+other.account.name).join(", ")}));
   const commissionRecords = await prisma.driverCommission.findMany({ orderBy: { createdAt: "desc" }, include: { driver: true, booking: { include: { customer: true } }, payments: { orderBy: { paidAt: "desc" } } } });
   const commissionRows = commissionRecords.map(c => ({ id:c.id, reference:c.reference, bookingReference:c.booking.reference, customer:c.booking.customer?.name || "Unknown customer", driver:c.driver.name, tripDate:c.booking.pickupAt.toISOString(), amount:Number(c.amount), paid:c.payments.reduce((sum,p)=>sum+Number(p.amount),0), status:c.status }));
+
+  const fuelRows = fuelRecordsRaw.map(f => ({ id:f.id, bookingId:f.bookingId, bookingReference:f.booking.reference, customer:f.booking.customer?.name || "Unknown customer", vehicle:f.booking.vehicle?.registration || "Not assigned", driver:f.booking.driver?.name || "Not assigned", tripDate:f.booking.pickupAt.toISOString(), origin:f.booking.origin, destination:f.booking.destination, estimatedDistanceKm:f.estimatedDistanceKm, fuelEfficiencyKmPerLitre:f.fuelEfficiencyKmPerLitre, fuelPricePerLitre:f.fuelPricePerLitre===null?null:Number(f.fuelPricePerLitre), estimatedLitres:f.estimatedLitres, estimatedCost:f.estimatedCost===null?null:Number(f.estimatedCost), actualDistanceKm:f.actualDistanceKm, actualLitres:f.actualLitres, actualCost:f.actualCost===null?null:Number(f.actualCost), source:f.source }));
+  const fuelBookings = bookings.map(b=>({ id:b.id, reference:b.reference, vehicle:b.vehicle?.registration||"Not assigned", driver:b.driver?.name||"Not assigned", pickupAt:b.pickupAt.toISOString(), status:b.status }));
 
   const rows = bookings.map((b) => ({
     id: b.id,
@@ -46,7 +49,7 @@ export default async function ReportsPage() {
     <AppSidebar active="reports" email={session.email} role={session.role}/>
     <main className="mainArea">
       <header className="topbar"><div><Link href="/" className="crumb">Workspace</Link><span className="crumbSep">/</span><b>Reports & Analytics</b></div><div className="topRight"><span className="liveDot"/> Management intelligence</div></header>
-      <ReportCenter rows={rows} commissionRows={commissionRows} fleetVehicles={fleetVehicles} cashBookRows={cashBookRows} ledgerRows={ledgerRows} customerNames={customerNames.map(c=>c.name)} generatedAt={new Date().toISOString()} />
+      <ReportCenter rows={rows} commissionRows={commissionRows} fleetVehicles={fleetVehicles} cashBookRows={cashBookRows} ledgerRows={ledgerRows} customerNames={customerNames.map(c=>c.name)} fuelRows={fuelRows} fuelBookings={fuelBookings} generatedAt={new Date().toISOString()} />
     </main>
   </div>;
 }
