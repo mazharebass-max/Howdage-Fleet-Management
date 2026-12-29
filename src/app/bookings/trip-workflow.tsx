@@ -31,7 +31,7 @@ export default function TripWorkflow({bookingId,workflowStage,status}:{bookingId
    router.refresh();
   }catch(e){setError(e instanceof Error?e.message:"Unable to update trip.");}finally{setBusy(false);}
  }
- const closed=workflowStage==="RETURNED_TO_STATION"||status==="CANCELLED";
+ const closed=workflowStage==="RETURNED_TO_STATION"||status==="CANCELLED"||status==="COMPLETED";
  return <div className="tripWorkflow" style={{minWidth:230}}>
   <div style={{display:"grid",gap:5,marginBottom:9}}>
    {stages.map((stage,i)=><div key={stage.key} style={{display:"flex",alignItems:"center",gap:7,fontSize:11,color:i<=index?"#315b42":"#929b92",fontWeight:i===index?700:400}}>
@@ -40,7 +40,7 @@ export default function TripWorkflow({bookingId,workflowStage,status}:{bookingId
   </div>
   {!closed&&status!=="DRAFT"&&next&&<button type="button" className="secondaryBtn invoiceConvertBtn" onClick={advance} disabled={busy}>{busy?"Updating…":labels[next.key]}</button>}
   {status==="DRAFT"&&<span className="mutedCell">Confirm booking before operations begin.</span>}
-  {workflowStage==="RETURNED_TO_STATION"&&<span className="statusPill confirmed">Operation closed · Vehicle returned</span>}
+  {(workflowStage==="RETURNED_TO_STATION"||status==="COMPLETED")&&<span className="statusPill confirmed">Operation closed · Vehicle returned</span>}
   {error&&<div className="mutedCell" style={{color:"#a33",marginTop:5}}>{error}</div>}
  </div>;
 }
