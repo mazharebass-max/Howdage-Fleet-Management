@@ -253,3 +253,23 @@ model ReceiptAllocation {
   @@unique([receiptJournalEntryId, invoiceId])
   @@index([invoiceId])
 }
+
+
+model TripFuelRecord {
+  id String @id @default(cuid())
+  bookingId String @unique
+  estimatedDistanceKm Float?
+  fuelEfficiencyKmPerLitre Float?
+  fuelPricePerLitre Decimal? @db.Decimal(10,3)
+  estimatedLitres Float?
+  estimatedCost Decimal? @db.Decimal(12,2)
+  actualDistanceKm Float?
+  actualLitres Float?
+  actualCost Decimal? @db.Decimal(12,2)
+  source String @default("MANUAL")
+  notes String?
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([createdAt])
+}
