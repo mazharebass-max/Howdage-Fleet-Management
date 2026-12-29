@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import FuelManagementReport from "./fuel-management";
 
 type BookingRow = {
   id: string; reference: string; customer: string; vehicle: string; vehicleType: string;
@@ -11,16 +12,18 @@ type CommissionRow = { id:string; reference:string; bookingReference:string; cus
 type FleetVehicle = { id:string; registration:string; type:string; capacity:number };
 type CashBookRow={id:string;date:string;reference:string;description:string;cashAccountCode:string;cashAccountName:string;debit:number;credit:number;counterAccounts:string};
 type LedgerRow={id:string;date:string;reference:string;description:string;lineDescription:string;accountId:string;accountCode:string;accountName:string;accountType:string;debit:number;credit:number};
-type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; fleetVehicles: FleetVehicle[]; cashBookRows:CashBookRow[]; ledgerRows:LedgerRow[]; customerNames:string[]; generatedAt: string };
-type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions" | "dayplan" | "cashbook" | "ledger";
+type FuelRow={id:string;bookingId:string;bookingReference:string;customer:string;vehicle:string;driver:string;tripDate:string;origin:string;destination:string;estimatedDistanceKm:number|null;fuelEfficiencyKmPerLitre:number|null;fuelPricePerLitre:number|null;estimatedLitres:number|null;estimatedCost:number|null;actualDistanceKm:number|null;actualLitres:number|null;actualCost:number|null;source:string};
+type FuelBooking={id:string;reference:string;vehicle:string;driver:string;pickupAt:string;status:string};
+type Props = { rows: BookingRow[]; commissionRows: CommissionRow[]; fleetVehicles: FleetVehicle[]; cashBookRows:CashBookRow[]; ledgerRows:LedgerRow[]; customerNames:string[]; fuelRows:FuelRow[]; fuelBookings:FuelBooking[]; generatedAt: string };
+type ReportKey = "overview" | "vehicle" | "driver" | "customer" | "trips" | "commissions" | "dayplan" | "cashbook" | "ledger" | "fuel";
 const fmt = (n: number) => "SAR " + n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shortMoney = (n: number) => n >= 1000000 ? "SAR " + (n/1000000).toFixed(1) + "m" : n >= 1000 ? "SAR " + (n/1000).toFixed(1) + "k" : fmt(n);
 const dateText = (s: string) => new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric"}).format(new Date(s));
 const csvCell = (v: unknown) => '"' + String(v ?? "").replace(/"/g,'""') + '"';
 
-export default function ReportCenter({ rows, commissionRows, fleetVehicles, cashBookRows, ledgerRows, customerNames, generatedAt }: Props) {
+export default function ReportCenter({ rows, commissionRows, fleetVehicles, cashBookRows, ledgerRows, customerNames, fuelRows, fuelBookings, generatedAt }: Props) {
   const [report, setReport] = useState<ReportKey>("overview");
-  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions","dayplan","cashbook","ledger"].includes(value)) setReport(value as ReportKey); }, []);
+  useEffect(() => { const value = new URLSearchParams(window.location.search).get("view"); if (value && ["overview","vehicle","driver","customer","trips","commissions","dayplan","cashbook","ledger","fuel"].includes(value)) setReport(value as ReportKey); }, []);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [vehicle, setVehicle] = useState("all");
@@ -98,6 +101,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
     {key:"commissions",label:"Driver commission",group:"FINANCE",icon:"SAR"},
     {key:"cashbook",label:"Cash Book",group:"FINANCE",icon:"▤"},
     {key:"ledger",label:"Ledger Report",group:"FINANCE",icon:"▤"},
+    {key:"fuel",label:"Fuel Management",group:"FLEET REPORTS",icon:"⛽"},
   ];
   const activeLabel=nav.find(n=>n.key===report)?.label||"Reports";
   const setRange=(days:number)=>{const end=new Date();const start=new Date();start.setDate(end.getDate()-days);setFrom(start.toISOString().slice(0,10));setTo(end.toISOString().slice(0,10));};
@@ -105,15 +109,15 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
   return <div className="reportCenter">
     <div className="reportTopHeading">
       <div><div className="reportEyebrow">HOWDAGE BUSINESS INTELLIGENCE</div><h1>Reports & Analytics</h1><p>Operational and financial performance across your transport business.</p></div>
-      <div className="reportActions"><span className="reportRefresh">● Live database data</span><button className="reportActionBtn secondary" onClick={()=>window.print()}>⇩　Print</button><button className="reportActionBtn" onClick={exportRows}>↓　Export CSV</button></div>
+      <div className="reportActions"><span className="reportRefresh">● Live database data</span><button className="reportActionBtn secondary" onClick={()=>window.print()}>⇩　Print</button>{report!=="fuel"&&<button className="reportActionBtn" onClick={exportRows}>↓　Export CSV</button>}</div>
     </div>
     <div className="reportWorkspace">
       <nav aria-label="Report navigation" style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:18,padding:12,background:"#f3f6f2",border:"1px solid #dce5dc",borderRadius:12}}>
         {nav.map(item=><button key={item.key} type="button" onClick={()=>setReport(item.key)} aria-current={report===item.key?"page":undefined} style={{padding:"9px 13px",borderRadius:8,border:report===item.key?"1px solid #78947d":"1px solid #d8e1d8",background:report===item.key?"#dfe9df":"#ffffff",color:"#294b36",fontWeight:600,cursor:"pointer"}}>{item.label}</button>)}
       </nav>
       <section className="reportMain">
-        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":report==="dayplan"?"Plan vehicle deployment, identify unassigned trips and reduce idle fleet time.":report==="cashbook"?"Trace posted cash and bank receipts, payments and running balances.":report==="ledger"?"Generate customer, vendor and expense account statements from posted accounting entries.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
-        {report!=="cashbook"&&report!=="ledger"&&<>
+        <div className="reportViewHead"><div><div className="reportBreadcrumb">Reports <span>/</span> {activeLabel}</div><h2>{activeLabel}</h2><p>{report==="overview"?"A consolidated view of completed trip performance.":report==="vehicle"?"Compare revenue and trip costs by assigned vehicle.":report==="driver"?"Review driver activity and booking-level contribution.":report==="customer"?"Understand revenue concentration across customers.":report==="commissions"?"Review driver commission earned, paid and outstanding by booking.":report==="dayplan"?"Plan vehicle deployment, identify unassigned trips and reduce idle fleet time.":report==="cashbook"?"Trace posted cash and bank receipts, payments and running balances.":report==="ledger"?"Generate customer, vendor and expense account statements from posted accounting entries.":report==="fuel"?"Compare trip fuel estimates with actual litres, cost, vehicle efficiency and driver consumption.":"Search and review individual booking records."}</p></div><span className="reportPeriodTag">SAR · {filtered.length} records in scope</span></div>
+        {report!=="cashbook"&&report!=="ledger"&&report!=="fuel"&&<>
         <div className="reportFilterBar">
           <label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
           <label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
@@ -132,6 +136,7 @@ export default function ReportCenter({ rows, commissionRows, fleetVehicles, cash
 
         </>}
         {report==="dayplan"&&<FleetDayPlan rows={rows} fleetVehicles={fleetVehicles}/>}
+        {report==="fuel"&&<FuelManagementReport records={fuelRows} bookings={fuelBookings}/>}
         {report==="cashbook"&&<CashBookReport rows={cashBookRows}/>}
         {report==="ledger"&&<LedgerReport rows={ledgerRows} customerNames={customerNames}/>}
         {report==="overview"&&<div className="reportAnalysisGrid">
